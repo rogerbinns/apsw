@@ -13,6 +13,9 @@ APSW changes by version
 next
 ====
 
+Added :func:`apsw.ext.quote_name` and :func:`apsw.ext.quote_name_basic`
+for quoting identifiers, and updated all code to use them. (:issue:`647`)
+
 Tests that are skipped because SQLite optional extensions and
 configuration are not available now show they are skipped and why.
 Previously the skipping was silent.  PyPI builds have no skipped tests

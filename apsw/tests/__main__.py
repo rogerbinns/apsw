@@ -492,17 +492,19 @@ class APSW(unittest.TestCase):
         # quite challenging
         l = dbl.cursor()
         r = dbr.cursor()
+        qleft = apsw.ext.quote_name(left)
+        qright = apsw.ext.quote_name(right)
         # check same number of rows
-        lcount = l.execute("select count(*) from [" + left + "]").get
-        rcount = r.execute("select count(*) from [" + right + "]").get
+        lcount = l.execute(f"select count(*) from {qleft}").get
+        rcount = r.execute(f"select count(*) from {qright}").get
         self.assertEqual(lcount, rcount)
         # check same number and names and order for columns
-        lnames = [row[1] for row in l.execute("pragma table_info([" + left + "])")]
-        rnames = [row[1] for row in r.execute("pragma table_info([" + left + "])")]
+        lnames = [row[1] for row in l.execute(f"pragma table_info({qleft})")]
+        rnames = [row[1] for row in r.execute(f"pragma table_info({qright})")]
         self.assertEqual(lnames, rnames)
         # read in contents, sort and compare
-        lcontents = l.execute("select * from [" + left + "]").fetchall()
-        rcontents = r.execute("select * from [" + right + "]").fetchall()
+        lcontents = l.execute(f"select * from {qleft}").fetchall()
+        rcontents = r.execute(f"select * from {qright}").fetchall()
         lcontents.sort(key=lambda x: repr(x))
         rcontents.sort(key=lambda x: repr(x))
         self.assertEqual(lcontents, rcontents)
@@ -1444,7 +1446,10 @@ class APSW(unittest.TestCase):
                 "\N{LATIN SMALL LETTER O WITH DIAERESIS}\N{LATIN SMALL LETTER U WITH CIRCUMFLEX}",
             ),
         )
-        c.execute("drop table foo; create table foo (%s)" % (", ".join(["[%s] %s" % (n, t) for n, t in cols]),))
+        c.execute(
+            "drop table foo; create table foo (%s)"
+            % (", ".join([f"{apsw.ext.quote_name_basic(n)} {apsw.ext.quote_name_basic(t)}" for n, t in cols]),)
+        )
         c.execute("insert into foo([x a space]) values(1)")
         c.execute(
             "create temp table two(fred banana); insert into two values(7); create temp view three as select fred as [a space] from two"
@@ -6280,6 +6285,44 @@ class APSW(unittest.TestCase):
 
         self.assertEqual(apsw.connections(), [])
 
+    def testIssue647(self):
+        # check we get exceptions on wrong types
+        for v in [], tuple, tuple(), 3, 4 + 4j, None:
+            with self.assertRaises(TypeError):
+                apsw.ext.quote_name(v)
+            with self.assertRaises(TypeError):
+                apsw.ext.quote_name_basic(v)
+
+        # the implementation depends on these all being upper case
+        for k in apsw.keywords:
+            self.assertEqual(k, k.upper())
+
+        for v, quoted, basic in (
+            ("", '""', '""'),
+            ("_", '"_"', "_"),
+            ("3", '"3"', '"3"'),
+            ("TaBle", '"TaBle"', '"TaBle"'),
+            ("a", '"a"', "a"),
+            ('"', '""""', '""""'),
+            ('""', '""""""', '""""""'),
+        ):
+            self.assertEqual(apsw.ext.quote_name(v), quoted)
+            self.assertEqual(apsw.ext.quote_name_basic(v), basic)
+
+        source = "\"\\ ,.3_'|> 🤦🏼‍♂️  😂❤️ 𐌱𐍂𐌹𐌲𐌲𐌹𐌸a"
+
+        for i in range(1000):
+            name = "".join(random.choice(source) for _ in range(random.randint(0, 37)))
+            one, two = None, None
+            cur = self.db.cursor()
+            for row in cur.execute(f"select 3 AS {apsw.ext.quote_name(name)}, 4 AS {apsw.ext.quote_name_basic(name)}"):
+                self.assertIsNone(one)
+                self.assertIsNone(two)
+                one = cur.get_description()[0][0]
+                two = cur.get_description()[1][0]
+            self.assertEqual(one, name)
+            self.assertEqual(two, name)
+
     def testCursorGet(self):
         "Cursor.get"
         for query, expected in (
@@ -7396,14 +7439,15 @@ class APSW(unittest.TestCase):
 
         uniname = "ts 🤦🏼‍♂️  regular 😂❤️ 𐍄𐌰𐌽"
 
+        q = apsw.ext.quote_name_basic
         for dbname in "", "main", "foo", "temp", uniname:
             if dbname not in {"main", "temp"}:
-                self.db.execute(f"attach '' as [{dbname}]")
+                self.db.execute(f"attach '' as {q(dbname)}")
             for tablename in "", "main", "foo", "temp", uniname:
                 expect = dbname, tablename
                 self.db.execute(f"""
-                    create table [{dbname}].[{tablename}](x);
-                    insert into [{dbname}].[{tablename}] values(3)""")
+                    create table {q(dbname)}.{q(tablename)}(x);
+                    insert into {q(dbname)}.{q(tablename)} values(3)""")
 
         # shenanigans
         def hook(update):
@@ -9532,6 +9576,7 @@ class APSW(unittest.TestCase):
         "Ensures databases are identical"
         c1 = db1.cursor()
         c2 = db2.cursor()
+        q = apsw.ext.quote_name
         self.assertEqual(
             list(c1.execute("select * from sqlite_schema order by _ROWID_")),
             list(c2.execute("select * from sqlite_schema order by _ROWID_")),
@@ -9539,14 +9584,14 @@ class APSW(unittest.TestCase):
         for table in db1.cursor().execute("select name from sqlite_schema where type='table'"):
             table = table[0]
             self.assertEqual(
-                list(c1.execute("select * from [%s] order by _ROWID_" % (table,))),
-                list(c2.execute("select * from [%s] order by _ROWID_" % (table,))),
+                list(c1.execute(f"select * from {q(table)} order by _ROWID_")),
+                list(c2.execute(f"select * from {q(table)} order by _ROWID_")),
             )
         for table in db2.cursor().execute("select name from sqlite_schema where type='table'"):
             table = table[0]
             self.assertEqual(
-                list(c1.execute("select * from [%s] order by _ROWID_" % (table,))),
-                list(c2.execute("select * from [%s] order by _ROWID_" % (table,))),
+                list(c1.execute(f"select * from {q(table)} order by _ROWID_")),
+                list(c2.execute(f"select * from {q(table)} order by _ROWID_")),
             )
 
     def testBool(self):

@@ -65,17 +65,19 @@ class Shell(unittest.TestCase):
         # quite challenging
         l = dbl.cursor()
         r = dbr.cursor()
+        qleft = apsw.ext.quote_name(left)
+        qright = apsw.ext.quote_name(right)
         # check same number of rows
-        lcount = l.execute("select count(*) from [" + left + "]").get
-        rcount = r.execute("select count(*) from [" + right + "]").get
+        lcount = l.execute(f"select count(*) from {qleft}").get
+        rcount = r.execute(f"select count(*) from {qright}").get
         self.assertEqual(lcount, rcount)
         # check same number and names and order for columns
-        lnames = [row[1] for row in l.execute("pragma table_info([" + left + "])")]
-        rnames = [row[1] for row in r.execute("pragma table_info([" + left + "])")]
+        lnames = [row[1] for row in l.execute(f"pragma table_info({qleft})")]
+        rnames = [row[1] for row in r.execute(f"pragma table_info({qleft})")]
         self.assertEqual(lnames, rnames)
         # read in contents, sort and compare
-        lcontents = l.execute("select * from [" + left + "]").fetchall()
-        rcontents = r.execute("select * from [" + right + "]").fetchall()
+        lcontents = l.execute(f"select * from {qleft}").fetchall()
+        rcontents = r.execute(f"select * from {qright}").fetchall()
         lcontents.sort(key=lambda x: repr(x))
         rcontents.sort(key=lambda x: repr(x))
         self.assertEqual(lcontents, rcontents)

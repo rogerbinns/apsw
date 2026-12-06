@@ -131,14 +131,17 @@ class Session(unittest.TestCase):
 
     def testSessionDiff(self):
         "diff"
-        self.db.execute("""
-            CREATE TABLE t(x PRIMARY KEY, y);
+        name1="y "
+        name2="y \""
+        q=apsw.ext.quote_name_basic
+        self.db.execute(f"""
+            CREATE TABLE t(x PRIMARY KEY, {q(name1)});
             INSERT INTO t VALUES(1,2), (0,0);
             ATTACH '' AS other;
-            CREATE TABLE other.t(x, y PRIMARY key);
+            CREATE TABLE other.t(x, {q(name2)} PRIMARY key);
             INSERT INTO other.t VALUES(1,2);
             ATTACH '' AS another;
-            CREATE TABLE another.t(x PRIMARY KEY, y);
+            CREATE TABLE another.t(x PRIMARY KEY, {q(name1)});
             INSERT INTO another.t VALUES(1,3), (2,3);
             CREATE TABLE zebra(one PRIMARY KEY, two);
             INSERT INTO zebra VALUES(1,2);
@@ -158,9 +161,9 @@ class Session(unittest.TestCase):
         # check it worked
         self.assertEqual(
             [
-                "INSERT INTO t(x, y) VALUES (0, 0);",
-                "UPDATE t SET y=2 WHERE x = 1 AND y = 3;",
-                "DELETE FROM t WHERE x = 2 AND y = 3;",
+                "INSERT INTO t(x, \"y \") VALUES (0, 0);",
+                "UPDATE t SET \"y \"=2 WHERE x = 1 AND \"y \" = 3;",
+                "DELETE FROM t WHERE x = 2 AND \"y \" = 3;",
             ],
             list(
                 apsw.ext.changeset_to_sql(

@@ -304,7 +304,7 @@ class Function:
         Converters and tracers are off by default for the call, and must be
         provided if you want to use them,
         """
-        self.name = name.replace('"', '""')
+        self.qname = quote_name(name)
         cursor = connection.cursor()
         cursor.convert_binding = convert_binding
         cursor.convert_jsonb = convert_jsonb
@@ -319,11 +319,11 @@ class Function:
         while an async connection requires awaiting the result.
         """
         if not self.is_async:
-            return self.cursor.execute(f'SELECT "{self.name}"({",".join("?" * len(args))})', args).get
+            return self.cursor.execute(f"SELECT {self.qname}({','.join('?' * len(args))})", args).get
         return self.__call_async(*args)
 
     async def __call_async(self, *args: apsw.SQLiteValue) -> Awaitable[apsw.SQLiteValue]:
-        return await (await self.cursor.execute(f'SELECT "{self.name}"({",".join("?" * len(args))})', args)).get
+        return await (await self.cursor.execute(f"SELECT {self.qname}({','.join('?' * len(args))})", args)).get
 
 
 def make_jsonb(tag: int, value: None | str | bytes | Any = None):
@@ -669,15 +669,26 @@ def dbinfo(
     return dbinfo, journalinfo
 
 
-def quote_name(name: str, quote: str = '"') -> str:
-    """Quotes name to ensure it is parsed as a name
+def quote_name(name: str) -> str:
+    """Always quotes name to ensure it is parsed as a name / identifier
 
-    :meta private:
+    The name is surrounded in double quotes, and any double quotes inside
+    are doubled up.  See :func:`quote_name_basic`.
     """
-    if quote in name or re.search(r"[^\w]", name, re.ASCII):
-        return quote + name.replace(quote, quote * 2) + quote
-    if name.upper() in apsw.keywords:
-        return quote + name + quote
+    if not isinstance(name, str):
+        raise TypeError(f"Expected str not {type(name)}")
+    return '"' + name.replace('"', '""') + '"'
+
+
+def quote_name_basic(name: str) -> str:
+    """Quotes name if needed
+
+    Like :func:`quote_name` but only adds double quotes if needed
+    """
+    if not isinstance(name, str):
+        raise TypeError(f"Expected str not {type(name)}")
+    if not re.fullmatch(r"[a-z_]\w*", name, re.ASCII | re.IGNORECASE) or name.upper() in apsw.keywords:
+        return quote_name(name)
     return name
 
 
@@ -765,7 +776,7 @@ def changeset_to_sql(
     for change in apsw.Changeset.iter(changeset):
         if change.name not in tables:
             tables[change.name] = tuple(
-                quote_name(c) for c in get_columns(change.name, change.column_count, change.pk_columns)
+                quote_name_basic(c) for c in get_columns(change.name, change.column_count, change.pk_columns)
             )
         columns = tables[change.name]
         sql: list[str] = []
@@ -773,7 +784,7 @@ def changeset_to_sql(
             sql.append("/* indirect */ ")
 
         if change.opcode == apsw.SQLITE_INSERT:
-            sql.append(f"INSERT INTO {quote_name(change.name)}(")
+            sql.append(f"INSERT INTO {quote_name_basic(change.name)}(")
             cols: list[str] = []
             values: list[str] = []
             for i in range(len(change.new)):
@@ -805,7 +816,7 @@ def changeset_to_sql(
                 constraints.append(f"{columns[i]} = {apsw.format_sql_value(change.old[i])}")
 
         if change.opcode == apsw.SQLITE_UPDATE:
-            sql.append(f"UPDATE {quote_name(change.name)} SET ")
+            sql.append(f"UPDATE {quote_name_basic(change.name)} SET ")
             comma = ""
             for i in range(len(change.new)):
                 if change.new[i] is not apsw.no_change:
@@ -821,7 +832,7 @@ def changeset_to_sql(
 
         assert change.opcode == apsw.SQLITE_DELETE
 
-        sql.append(f"DELETE FROM {quote_name(change.name)} WHERE ")
+        sql.append(f"DELETE FROM {quote_name_basic(change.name)} WHERE ")
         sql.append(" AND ".join(constraints))
         sql.append(";")
         yield "".join(sql)
@@ -1387,7 +1398,7 @@ class DatabasePageUsage(PageUsage):
 
 
 def _analyze_pages_for_name(con: apsw.Connection, schema: str, name: str, usage: PageUsage):
-    qschema = '"' + schema.replace('"', '""') + '"'
+    qschema = quote_name(schema)
 
     for pages_used, ncell, payload, mx_payload in con.execute(
         """SELECT pageno, ncell, payload, mx_payload
@@ -1465,7 +1476,7 @@ def analyze_pages(con: apsw.Connection, scope: int, schema: str = "main") -> Dat
     even more granular information.
     """
 
-    qschema = '"' + schema.replace('"', '""') + '"'
+    qschema = apsw.ext.quote_name(schema)
 
     if scope == 0:
         total_usage = DatabasePageUsage(
@@ -2630,11 +2641,11 @@ def make_virtual_module(
             for i, c in enumerate(self.columns):
                 if column_defs:
                     column_defs += ", "
-                column_defs += '"' + c.replace('"', '""') + '"'
+                column_defs += quote_name(c)
                 if self.primary_key == i:
                     column_defs += " PRIMARY KEY"
             for p in self.parameters:
-                column_defs += f",\"" + p.replace('"', '""') + "\" HIDDEN"
+                column_defs += f",{quote_name(p)} HIDDEN"
 
             self.schema = f"CREATE TABLE ignored({column_defs})"
             if self.primary_key is not None:
