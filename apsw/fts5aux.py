@@ -91,6 +91,9 @@ def bm25(api: apsw.FTS5ExtensionApi, *args: apsw.SQLiteValue) -> float:
     <https://www.sqlite.org/fts5.html#the_bm25_function>`__.
     This is a translation of the SQLite C version into Python
     for illustrative purposes.
+
+    :meth:`Register <apsw.Connection.register_fts5_function>` the function,
+    and then use ``ORDER BY name`` where ``name`` is the registered name.
     """
 
     # aux_data is used to store the overall statistical data,
@@ -189,7 +192,10 @@ def subsequence(api: apsw.FTS5ExtensionApi, *args: apsw.SQLiteValue):
     will result in this function boosting ``big ... truck ... red`` in
     that order.  See :attr:`apsw.fts5.QueryInfo.phrases`.
 
-    It accepts parameters giving the weights for each column (default 1).
+    It accepts parameters giving the weights for each column (default
+    1).  Use as an improvement to :func:`bm25`.  :meth:`Register
+    <apsw.Connection.register_fts5_function>` the function, and then
+    use ``ORDER BY name`` where ``name`` is the registered name.
     """
     # start with the bm25 base score
     score = bm25(api, *args)
@@ -274,7 +280,10 @@ def position_rank(api: apsw.FTS5ExtensionApi, *args: apsw.SQLiteValue):
     of each phrase is taken into consideration.  See
     :attr:`apsw.fts5.QueryInfo.phrases`.
 
-    It accepts parameters giving the weights for each column (default 1).
+    It accepts parameters giving the weights for each column (default
+    1).  Use as an improvement to :func:`bm25`. :meth:`Register
+    <apsw.Connection.register_fts5_function>` the function, and then
+    use ``ORDER BY name`` where ``name`` is the registered name.
     """
     # start with the bm25 base score
     score = bm25(api, *args)

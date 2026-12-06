@@ -317,7 +317,7 @@ for query in (
     print(f"{query=}")
     print(apsw.ext.format_query_table(connection, sql, (query,)))
 
-### fts5_auxfunc: Auxiliary functions
+### fts5_auxfunc: Auxiliary functions (sorting)
 # `Auxiliary functions
 # <https://sqlite.org/fts5.html#_auxiliary_functions_>`__ are called
 # for each matching row.  They can be used to provide `ranking
@@ -329,10 +329,38 @@ for query in (
 # `snippets
 # <https://www.sqlite.org/fts5.html#the_snippet_function>`__.
 #
-# They are called with :class:`FTS5ExtensionApi` as the first
-# parameter, and then any function arguments, and return a value.
-# This example shows all the information available during a query.
+# :func:`~apsw.fts5aux.bm25` is a Python implementation of the default
+# FTS5 sort algorithm.  :mod:`apsw.fts5aux` provides some tweaked
+# improvements.
 
+# They need to be registered first.  We will override the FTS5 C
+# implemented bm25 with the Python one
+
+for name, func in (
+      ("bm25", apsw.fts5aux.bm25),
+      ("position_rank", apsw.fts5aux.position_rank),
+      ("subsequence", apsw.fts5aux.subsequence),
+  ):
+      connection.register_fts5_function(name, func)
+
+# bm25 only considers how often and how rare the words are.
+# position_rank boosts words appearing early in the text.
+# subsequence boosts the words appearing together and in query order.
+query = "chicken noodle soup"
+
+for rank in ("bm25", "position_rank", "subsequence"):
+    sql = f"""
+        SELECT name, {rank}(search) AS score
+        FROM search(?)
+        ORDER BY score
+        LIMIT 5"""
+    print(f"Ranking by {rank}")
+    print(apsw.ext.format_query_table(connection, sql, (query,)))
+
+### fts5_aux_api: Auxiliary functions (extension API)
+# :class:`apsw.FTS5ExtensionApi` is the first parameter to an
+# auxiliary function providing lots of information, with this example
+# showing everything available.
 
 def row_match(
     api: apsw.FTS5ExtensionApi, *args: apsw.SQLiteValue
