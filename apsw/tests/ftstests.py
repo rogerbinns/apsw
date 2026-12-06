@@ -1718,6 +1718,10 @@ class FTS5Aux(unittest.TestCase):
         for rowid, vals in test_content.items():
             self.t.upsert(*vals, rowid=rowid)
 
+    def tearDown(self):
+        self.db.close()
+        del self.db
+
     def testBM25(self):
         # we just need to check that sqlite's bm25 matches ours
 
