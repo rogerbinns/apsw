@@ -463,9 +463,9 @@ OPTIONS include:
                 if v[0] not in "0123456789":
                     return v
         # double quote it unless there are any double quotes in it
-        if '"' in nonalnum:
+        if '"' in nonalnum and "]" not in v:
             return "[%s]" % (v,)
-        return '"%s"' % (v,)
+        return '"%s"' % (v.replace('"', '""'),)
 
     def _fmt_text_col(self, v):
         "Regular text formatting"
