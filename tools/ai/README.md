@@ -11,4 +11,4 @@ Information includes good places and methods to hunt for bugs.
 The tools are only ever run by maintainers and are used to cross check
 code and data, and to generate checking code such as by inspecting
 SQLite's mutex usage.  They extend testing far beyond what the
-standard test suite does.
+standard test suite does, and are optional.
