@@ -16,10 +16,10 @@ wide types are, locale and collation behaviour, and stdio/printf details.
   `qsort` (not the same ordering for equal keys). If you reach only one non-default libc, reach
   musl.
 - **bionic (Android/Termux)** is a third, different set of omissions and behaviours again, and a
-  real user population. Grounded: apsw 3.54.1.0 builds clean and the full suite passes on bionic
-  (via `termux/termux-docker`, Python 3.14 + clang 21, interpreter `/system/bin/linker64`), same
-  skip profile as glibc — so bionic is cheap to keep as a standing target, not just a theoretical
-  third libc. See `containers-and-vms.md` for the Termux harness specifics.
+  real user population. Grounded: apsw builds clean and the full suite passes on bionic (via
+  `termux/termux-docker`, with the Python/clang the image ships and interpreter
+  `/system/bin/linker64`), the same skip profile as glibc — so bionic is cheap to keep as a standing
+  target, not just a theoretical third libc. See `containers-and-vms.md` for the Termux harness specifics.
 - **the BSD libcs** differ again and only exist on the BSDs (VM territory — see
   `containers-and-vms.md`).
 
@@ -60,12 +60,12 @@ serialize), so this matters.
   big-endian platform *runs the real suite* there instead of only emulating one call. Grounded, it
   earned its keep in an instructive way: it flagged an FTS5 ordering difference that looked like an
   endianness bug but, on running it down (diff the exact `float.hex()` values, don't trust the red),
-  turned out to be a **platform-fragile test** — a `bm25 - subsequence` subtraction that is exactly
-  `0.0` on x86 but a `2⁻⁵⁴` rounding residue on s390x, which reorders rows the test pinned by an
-  exact-0.0 `order by` tie. Not an apsw bug and *not* byte-order (the rowids are identical crc32
-  constants). So this axis flushes out both real binary-format breaks **and** tests that hard-code one
+  turned out to be a **platform-fragile test** — one that pinned a row order decided by an exact
+  floating-point tie that the other ISA's last-bit rounding broke differently, not an apsw bug and not
+  byte order. So this axis flushes out both real binary-format breaks **and** tests that hard-code one
   ISA's float/ordering — report the latter as a test-robustness finding, and never promote a cross-arch
-  red to "bug" without the exact values and mechanism. Full writeup: `containers-and-vms.md`.
+  red to "bug" without the exact values and mechanism. Full writeup (and how to fix such a test):
+  `containers-and-vms.md`.
 - **A 64-bit non-x86 arch (arm64, ppc64le, riscv64)** catches `long`/`size_t`/pointer-width and
   alignment assumptions, and strict-alignment faults x86 forgives.
 - Containers reach these through **user-mode CPU emulation** (one registered emulator, run the

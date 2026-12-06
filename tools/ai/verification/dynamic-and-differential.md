@@ -102,7 +102,12 @@ Run apsw against an **oracle** and diff. Two that have been fruitful:
 - **across SQLite versions** — build the in-development SQLite and diff its accept/emit
   behaviour against the released one, then check apsw still round-trips both. This is how you
   learn whether an upcoming release forces an apsw change (for JSONB it did not: every move
-  was SQLite tightening toward what apsw already did).
+  was SQLite tightening toward what apsw already did). A caution for when the oracle is
+  *behind* apsw (apsw already rejects what it still accepts): do not permanently **suppress**
+  that comparison "because the oracle is buggy." A suppressed cross-check goes silently stale —
+  when the oracle later converges you never learn the suppression is removable, and the
+  assertion is lost for good. Prefer a version-gated expected-failure that *fails on agreement*,
+  so convergence forces the check back on, over an unconditional skip that hides it forever.
 - **across byte order** — binary-format bugs (a field written in native order, a cast that
   assumes endianness) are invisible on the little-endian hardware everyone develops on. Run the
   suite under a **big-endian emulator** (user-mode CPU emulation needs no VM), and — sharper

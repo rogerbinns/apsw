@@ -41,9 +41,8 @@ machine is big; cap concurrency by RAM/disk, not politeness.
   `*.sqlext` / `sqlite_cfg.h` / `build/` artifacts the "export only what ships" trap below warns
   about, because those are untracked. The **amalgamation is the one deliberate exception** — apsw
   fetches it, so it is *not* git-tracked; add it explicitly and label it, or the bundled build has no
-  SQLite to compile. Grounded: a 4.9 MB `.pyz` built this way did unpack→bundled build→`Ran 244 OK
-  (skipped=10)` in a bare `debian:bookworm-slim` with nothing but `python3`/`gcc`/`setuptools`
-  present. Builder + driver: `~/apsw-ref/platform-testing/pyz/`.
+  SQLite to compile. Grounded: a `.pyz` built this way unpacks, does the bundled build, and runs
+  the full suite green in a bare minimal image carrying only `python3`/`gcc`/`setuptools`.
 - **The fallback — mount the source tree read-only.** Where a shared read-only mount *is* convenient
   (a Linux container on the same host) and you would rather not build a `.pyz`, export the tree once
   (the git-tracked files, the way megatest's copy step does) into a directory and mount it
@@ -111,26 +110,23 @@ Two traps grounding this surfaced. First, pulling a foreign-arch image with `--p
 **overwrite your local image tag** with the other arch's image (the tag is keyed by name, not by
 arch), so a later run of the "same" tag silently executes emulated/big-endian and is mysteriously
 ~20× slower — pull foreign-arch images under a distinct name, or re-pull the native tag
-afterwards. Second, emulation already earns its keep, and a grounded s390x run shows both the value
-of the axis **and** the discipline it demands. A big-endian run flagged an FTS5 test
-(`ftstests.FTS5Aux.testSubsequence`) whose result ordering differed from x86 — a plausible
-class-2 endianness break. The right move is to **treat it as a candidate and run it down**, not to
-report it. Diffing the full-precision values (print `float.hex()` on both arches, don't eyeball)
-showed the real cause: the test orders rows by `bm25(yes) - subsequence(yes)` where several rows are
-an **exact 0.0 float tie** on x86, broken by the rowid; on s390x that subtraction yields
-`5.55e-17` (one IEEE-754 rounding residue, 2⁻⁵⁴) instead of exactly 0.0, so `order by boost desc`
-reorders the tied rows and the test's hardcoded rowid order fails (`assertAlmostEqual(boost)` still
-passes — only the rowid-order assertion fails). So it is a **platform-fragile test** (outcome 3, the
-same class as the DQS case), **not** an endianness bug — and specifically **not** a byte-order
-problem: the rowids are `zlib.crc32` constants, bit-identical on every arch. An earlier pass had
-guessed "a rowid above 2³¹ sorts differently by byte order"; that guess was **wrong**, and only the
-diff of exact values caught it. Lessons that generalize: (1) a cross-arch result difference is a
-*candidate* until you have the exact values and the mechanism; emulators are imperfect on timing and
-syscalls (a few extension loads failed under qemu that passed natively), so confirm by source/values,
-not by the red alone; (2) tests that lean on *exact* floating-point equality to make an `order by`
-tie deterministic are inherently platform-fragile — the fix is to quantize/epsilon the sort key or
-compare equal-rank rows unordered, and that is a finding worth handing back even though it is not an
-apsw bug.
+afterwards. Second, a foreign-arch red is a **candidate, not a finding**, until you have the exact
+values and the mechanism. A big-endian run here once flagged an FTS5 ranking test whose row order
+differed from x86 — a plausible endianness break. The disciplined move is to run it down, not report
+it: print the full-precision values on both arches (`float.hex()`, never eyeball a rounded print) and
+find the mechanism — emulators are imperfect on timing and some syscalls, so the red can be the
+emulator, not apsw. That one was a **platform-fragile test**, not a bug: the test pinned a row order
+that was decided by an *exact* floating-point tie (two rows computing an identical score, broken only
+by rowid); on the other ISA the same arithmetic left a single-ULP residue instead of an exact equal,
+so the tie — and the pinned order — flipped. apsw was correct; the test leaned on bit-identical float
+results across ISAs, which IEEE-754/SQLite do not promise (byte order was a red herring — the rowids
+were hash constants, identical on every arch; only the exact-value diff revealed the cause, after an
+earlier byte-order guess proved wrong). Two lessons that outlast the case: (1) confirm a cross-arch
+difference by source and exact values, not by the red alone; (2) a test that pins an ordering whose
+sort key can *tie* is platform-fragile regardless of byte order — **fix it so the asserted outcome
+does not depend on how a tie breaks:** have the expected winner lead by a margin far larger than any
+rounding residue, or compare equal-ranked rows order-independently, or pin the specific row and assert
+its value directly (tolerant of a last-bit difference) rather than its rank.
 
 ## The BSDs and Termux
 
