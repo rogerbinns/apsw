@@ -922,13 +922,19 @@ jsonb_encode_internal_actual(struct JSONBuffer *buf, PyObject *obj)
           goto error;
         }
         PyObject *key = PyTuple_GET_ITEM(tuple, 0), *value = PyTuple_GET_ITEM(tuple, 1);
-        Py_DECREF(tuple);
         size_t offset = buf->size;
 
         if (jsonb_encode_object_key(buf, key))
+        {
+          Py_DECREF(tuple);
           goto error;
+        }
         if (buf->size != offset && jsonb_encode_internal(buf, value))
+        {
+          Py_DECREF(tuple);
           goto error;
+        }
+        Py_DECREF(tuple);
       }
     }
 
