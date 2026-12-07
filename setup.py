@@ -310,7 +310,7 @@ class fetch(Command):
                 ),
                 (
                     "zlib source",
-                    "https://github.com/madler/zlib/releases/download/v1.3.2/zlib132.zip",
+                    "https://github.com/madler/zlib/releases/download/v1.4/zlib14.zip",
                     "sqlite3/zlib",
                 ),
             ):
