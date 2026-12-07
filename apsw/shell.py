@@ -32,6 +32,7 @@ import apsw
 import apsw.ext
 import apsw.fts5
 import apsw.sqlite_extra
+import apsw.unicode
 
 class Shell:
     """Implements a SQLite shell
@@ -934,14 +935,14 @@ Enter ".help" for instructions
             if qd.error_text:
                 self.write_error(f"{qd.error_text}\n")
                 if qd.error_offset >= 0:
-                    offset = qd.error_offset
-                    query = qd.query.encode("utf8")
-                    before, after = (
-                        fixws(query[:offset][-35:].decode("utf8")),
-                        fixws(query[offset:][:35].decode("utf8")),
-                    )
+                    # the offset is in bytes.  sqlite may note have
+                    # sliced bytes into codepoints correctly so
+                    # replace is safety
+                    query_utf8 = qd.query.encode("utf8")
+                    before = fixws(apsw.unicode.grapheme_substr(query_utf8[:qd.error_offset].decode("utf8", "replace"), -35))
+                    after = fixws(apsw.unicode.grapheme_substr(query_utf8[qd.error_offset:].decode("utf8", "replace"), 0, 35))
                     print("  ", before + after, file=self.stderr)
-                    print("   " + (" " * len(before)) + "^--- error here", file=self.stderr)
+                    print("   " + (" " * apsw.unicode.text_width(before)) + "^--- error here", file=self.stderr)
                 qd.exception._handle_exception_saw_this = True
                 raise qd.exception
 
