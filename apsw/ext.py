@@ -2212,7 +2212,7 @@ def _format_table(
         def colour_wrap(text: str, kind: type | None, header: bool = False) -> str:
             return text
 
-    colwidths = [(max(apsw.unicode.text_width(v) for v in c.splitlines()) if c else 0) for c in colnames]
+    colwidths = [(max(apsw.unicode.text_width(v) for v in apsw.unicode.split_lines(c)) if c else 0) for c in colnames]
     coltypes: list[set[type]] = [set() for _ in colnames]
 
     # type, measure and stringize each cell
