@@ -1569,9 +1569,7 @@ Connection_set_update_hook(PyObject *self_, PyObject *const *fast_args, Py_ssize
     sqlite3_update_hook(self->db, updatecb, self);
   sqlite3_mutex_leave(self->dbmutex);
 
-  Py_CLEAR(self->updatehook);
-  if (callable)
-    self->updatehook = Py_NewRef(callable);
+  Py_XSETREF(self->updatehook, Py_XNewRef(callable));
 
   Py_RETURN_NONE;
 }
@@ -2269,9 +2267,7 @@ Connection_set_wal_hook(PyObject *self_, PyObject *const *fast_args, Py_ssize_t 
     sqlite3_wal_hook(self->db, walhookcb, self);
   sqlite3_mutex_leave(self->dbmutex);
 
-  Py_CLEAR(self->walhook);
-  if (callable)
-    self->walhook = Py_NewRef(callable);
+  Py_XSETREF(self->walhook, Py_XNewRef(callable));
 
   Py_RETURN_NONE;
 }
@@ -2549,9 +2545,7 @@ Connection_internal_set_authorizer(Connection *self, PyObject *callable)
   if (PyErr_Occurred())
     return NULL;
 
-  Py_CLEAR(self->authorizer);
-  if (callable)
-    self->authorizer = Py_NewRef(callable);
+  Py_XSETREF(self->authorizer, Py_XNewRef(callable));
 
   return Py_None;
 }
@@ -2780,10 +2774,7 @@ Connection_collation_needed(PyObject *self_, PyObject *const *fast_args, Py_ssiz
   if (PyErr_Occurred())
     return NULL;
 
-  Py_CLEAR(self->collationneeded);
-
-  if (callable)
-    self->collationneeded = Py_NewRef(callable);
+  Py_XSETREF(self->collationneeded, Py_XNewRef(callable));
 
   Py_RETURN_NONE;
 }
@@ -2884,9 +2875,7 @@ Connection_set_busy_handler(PyObject *self_, PyObject *const *fast_args, Py_ssiz
   if (PyErr_Occurred())
     return NULL;
 
-  Py_CLEAR(self->busyhandler);
-  if (callable)
-    self->busyhandler = Py_NewRef(callable);
+  Py_XSETREF(self->busyhandler, Py_XNewRef(callable));
 
   Py_RETURN_NONE;
 }
