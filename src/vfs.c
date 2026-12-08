@@ -423,7 +423,12 @@ apswvfs_xDelete(sqlite3_vfs *vfs, const char *zName, int syncDir)
     if (result == SQLITE_IOERR_DELETE_NOENT)
       PyErr_Clear();
     else
+    {
       AddTraceBackHere(__FILE__, __LINE__, "vfs.xDelete", "{s: s, s: i}", "zName", zName, "syncDir", syncDir);
+      /* coerce to ioerr to keep sqlite debug builds happy */
+      if ((result & 0xff) != SQLITE_IOERR)
+        result = SQLITE_IOERR_DELETE;
+    }
   }
 
   VFSPOSTAMBLE;
