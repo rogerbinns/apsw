@@ -128,8 +128,8 @@ API Reference
 #include "sqlite3.h"
 #endif
 
-#if SQLITE_VERSION_NUMBER < 3054000
-#error Your SQLite version is too old.  It must be at least 3.54
+#if SQLITE_VERSION_NUMBER < 3055000
+#error Your SQLite version is too old.  It must be at least 3.55
 #endif
 
 #include "sqlite_debug.h"

@@ -205,7 +205,6 @@ extras = [
         name="vtablog",
         description="Virtual table printing diagnostic information for interactive analysis and debugging",
     ),
-    # vtshim: not useful
     # wholenumber: use generate_series
     Extra(
         name="zipfile",
@@ -222,14 +221,6 @@ extras = [
         description="Vector search.  !Experimental! !Under development!",
         doc="vec1.html",
         sources=["ext/vec1/vec1.c"],
-    ),
-    Extra(
-        name="sqlite3_dbdump",
-        type="executable",
-        description="Converts the content of a SQLite database into UTF-8 text SQL statements that can be used to exactly recreate the original database",
-        sources=["ext/misc/dbdump.c"],
-        defines=[("DBDUMP_STANDALONE", 1)],
-        lib_sqlite=True,
     ),
     Extra(
         name="sqlite3_dbhash",
