@@ -1202,6 +1202,7 @@ Enter ".help" for instructions
         "SQLITE_DBCONFIG_LOOKASIDE",
         "SQLITE_DBCONFIG_STMT_SCANSTATUS",
         "SQLITE_DBCONFIG_FP_DIGITS", # killed in SQLite 3.55.0
+        "SQLITE_DBCONFIG_VDBE_TRACE", # added in 3.55, debug builds only
     }
 
     def command_dbconfig(self, cmd):
