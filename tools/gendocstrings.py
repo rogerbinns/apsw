@@ -35,7 +35,7 @@ import names
 from apsw.tests.async_meta import get_meta as async_category
 from apsw.tests.async_meta import ASYNCABLE
 
-# symbols to skip because we can't apply docstrings (PyModule_AddObject doesn't take docstring)
+# symbols to skip because we can't apply docstrings (PyModule_Add doesn't take docstring)
 docstrings_skip = {
     "apsw.compile_options",
     "apsw.connection_hooks",

@@ -191,7 +191,7 @@ returns = {
             """.split(),
     # py functions that return a number (-1) to indicate failure
     "number": """Py_EnterRecursiveCall
-        PyType_Ready PyModule_AddObject PyModule_AddIntConstant PyModule_AddStringConstant
+        PyType_Ready PyModule_Add PyModule_AddIntConstant PyModule_AddStringConstant
         PyLong_AsLong  PyLong_AsLongLong PyLong_AsUnsignedLongLong PyList_Append PyDict_SetItemString
         PyObject_SetAttr _PyBytes_Resize PyDict_SetItem
         PyObject_IsTrue PySequence_Size PySet_Add PyObject_IsTrueStrict

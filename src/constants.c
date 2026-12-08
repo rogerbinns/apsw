@@ -24,10 +24,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_txn_state", the_dict))
+    if (PyModule_Add(module, "mapping_txn_state", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -73,10 +72,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_authorizer_function", the_dict))
+    if (PyModule_Add(module, "mapping_authorizer_function", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -91,10 +89,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_authorizer_return_codes", the_dict))
+    if (PyModule_Add(module, "mapping_authorizer_return_codes", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -111,10 +108,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_wal_checkpoint", the_dict))
+    if (PyModule_Add(module, "mapping_wal_checkpoint", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -155,10 +151,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_config", the_dict))
+    if (PyModule_Add(module, "mapping_config", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -175,10 +170,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_conflict_resolution_modes", the_dict))
+    if (PyModule_Add(module, "mapping_conflict_resolution_modes", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -196,10 +190,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_conflict", the_dict))
+    if (PyModule_Add(module, "mapping_session_conflict", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -216,17 +209,16 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_conflict_response", the_dict))
+    if (PyModule_Add(module, "mapping_session_conflict_response", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
 
     /* Database Connection Configuration Options */
     the_dict = Py_BuildValue(
-        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
+        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
         "SQLITE_DBCONFIG_DEFENSIVE", SQLITE_DBCONFIG_DEFENSIVE, SQLITE_DBCONFIG_DEFENSIVE, "SQLITE_DBCONFIG_DEFENSIVE",
         "SQLITE_DBCONFIG_DQS_DDL", SQLITE_DBCONFIG_DQS_DDL, SQLITE_DBCONFIG_DQS_DDL, "SQLITE_DBCONFIG_DQS_DDL",
         "SQLITE_DBCONFIG_DQS_DML", SQLITE_DBCONFIG_DQS_DML, SQLITE_DBCONFIG_DQS_DML, "SQLITE_DBCONFIG_DQS_DML",
@@ -250,16 +242,16 @@ add_apsw_constants(PyObject *module)
         "SQLITE_DBCONFIG_STMT_SCANSTATUS", SQLITE_DBCONFIG_STMT_SCANSTATUS, SQLITE_DBCONFIG_STMT_SCANSTATUS, "SQLITE_DBCONFIG_STMT_SCANSTATUS",
         "SQLITE_DBCONFIG_TRIGGER_EQP", SQLITE_DBCONFIG_TRIGGER_EQP, SQLITE_DBCONFIG_TRIGGER_EQP, "SQLITE_DBCONFIG_TRIGGER_EQP",
         "SQLITE_DBCONFIG_TRUSTED_SCHEMA", SQLITE_DBCONFIG_TRUSTED_SCHEMA, SQLITE_DBCONFIG_TRUSTED_SCHEMA, "SQLITE_DBCONFIG_TRUSTED_SCHEMA",
+        "SQLITE_DBCONFIG_VDBE_TRACE", SQLITE_DBCONFIG_VDBE_TRACE, SQLITE_DBCONFIG_VDBE_TRACE, "SQLITE_DBCONFIG_VDBE_TRACE",
         "SQLITE_DBCONFIG_WRITABLE_SCHEMA", SQLITE_DBCONFIG_WRITABLE_SCHEMA, SQLITE_DBCONFIG_WRITABLE_SCHEMA, "SQLITE_DBCONFIG_WRITABLE_SCHEMA");
     if (!the_dict)
     {
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_db_config", the_dict))
+    if (PyModule_Add(module, "mapping_db_config", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -277,10 +269,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_carray", the_dict))
+    if (PyModule_Add(module, "mapping_carray", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_CARRAY */
@@ -309,10 +300,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_device_characteristics", the_dict))
+    if (PyModule_Add(module, "mapping_device_characteristics", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -406,10 +396,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_extended_result_codes", the_dict))
+    if (PyModule_Add(module, "mapping_extended_result_codes", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -422,10 +411,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_fts5_token_flags", the_dict))
+    if (PyModule_Add(module, "mapping_fts5_token_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -441,10 +429,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_fts5_tokenize_reason", the_dict))
+    if (PyModule_Add(module, "mapping_fts5_tokenize_reason", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -461,10 +448,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_locking_level", the_dict))
+    if (PyModule_Add(module, "mapping_locking_level", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -498,10 +484,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_open_flags", the_dict))
+    if (PyModule_Add(module, "mapping_open_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -514,10 +499,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_setlk_timeout_flags", the_dict))
+    if (PyModule_Add(module, "mapping_setlk_timeout_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -535,10 +519,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_changeset_apply_v2_flags", the_dict))
+    if (PyModule_Add(module, "mapping_session_changeset_apply_v2_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -553,10 +536,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_changeset_start_v2_flags", the_dict))
+    if (PyModule_Add(module, "mapping_session_changeset_start_v2_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -572,10 +554,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_access", the_dict))
+    if (PyModule_Add(module, "mapping_access", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -591,10 +572,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_xshmlock_flags", the_dict))
+    if (PyModule_Add(module, "mapping_xshmlock_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -612,10 +592,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_function_flags", the_dict))
+    if (PyModule_Add(module, "mapping_function_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -629,10 +608,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_changegroup_config_options", the_dict))
+    if (PyModule_Add(module, "mapping_session_changegroup_config_options", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -648,10 +626,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_object_config_options", the_dict))
+    if (PyModule_Add(module, "mapping_session_object_config_options", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -669,16 +646,15 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_prepare_flags", the_dict))
+    if (PyModule_Add(module, "mapping_prepare_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
     /* Result Codes */
     the_dict = Py_BuildValue(
-        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
+        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
         "SQLITE_ABORT", SQLITE_ABORT, SQLITE_ABORT, "SQLITE_ABORT",
         "SQLITE_AUTH", SQLITE_AUTH, SQLITE_AUTH, "SQLITE_AUTH",
         "SQLITE_BUSY", SQLITE_BUSY, SQLITE_BUSY, "SQLITE_BUSY",
@@ -696,6 +672,7 @@ add_apsw_constants(PyObject *module)
         "SQLITE_LOCKED", SQLITE_LOCKED, SQLITE_LOCKED, "SQLITE_LOCKED",
         "SQLITE_MISMATCH", SQLITE_MISMATCH, SQLITE_MISMATCH, "SQLITE_MISMATCH",
         "SQLITE_MISUSE", SQLITE_MISUSE, SQLITE_MISUSE, "SQLITE_MISUSE",
+        "SQLITE_MOVED", SQLITE_MOVED, SQLITE_MOVED, "SQLITE_MOVED",
         "SQLITE_NOLFS", SQLITE_NOLFS, SQLITE_NOLFS, "SQLITE_NOLFS",
         "SQLITE_NOMEM", SQLITE_NOMEM, SQLITE_NOMEM, "SQLITE_NOMEM",
         "SQLITE_NOTADB", SQLITE_NOTADB, SQLITE_NOTADB, "SQLITE_NOTADB",
@@ -715,19 +692,19 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_result_codes", the_dict))
+    if (PyModule_Add(module, "mapping_result_codes", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
     /* Run-Time Limit Categories */
     the_dict = Py_BuildValue(
-        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
+        "{siissiissiissiissiissiissiissiissiissiissiissiissiissiissiissiis}",
         "SQLITE_LIMIT_ATTACHED", SQLITE_LIMIT_ATTACHED, SQLITE_LIMIT_ATTACHED, "SQLITE_LIMIT_ATTACHED",
         "SQLITE_LIMIT_COLUMN", SQLITE_LIMIT_COLUMN, SQLITE_LIMIT_COLUMN, "SQLITE_LIMIT_COLUMN",
         "SQLITE_LIMIT_COMPOUND_SELECT", SQLITE_LIMIT_COMPOUND_SELECT, SQLITE_LIMIT_COMPOUND_SELECT, "SQLITE_LIMIT_COMPOUND_SELECT",
+        "SQLITE_LIMIT_CTES", SQLITE_LIMIT_CTES, SQLITE_LIMIT_CTES, "SQLITE_LIMIT_CTES",
         "SQLITE_LIMIT_EXPR_DEPTH", SQLITE_LIMIT_EXPR_DEPTH, SQLITE_LIMIT_EXPR_DEPTH, "SQLITE_LIMIT_EXPR_DEPTH",
         "SQLITE_LIMIT_FUNCTION_ARG", SQLITE_LIMIT_FUNCTION_ARG, SQLITE_LIMIT_FUNCTION_ARG, "SQLITE_LIMIT_FUNCTION_ARG",
         "SQLITE_LIMIT_LENGTH", SQLITE_LIMIT_LENGTH, SQLITE_LIMIT_LENGTH, "SQLITE_LIMIT_LENGTH",
@@ -745,10 +722,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_limits", the_dict))
+    if (PyModule_Add(module, "mapping_limits", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -764,10 +740,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_trace_codes", the_dict))
+    if (PyModule_Add(module, "mapping_trace_codes", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -823,10 +798,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_file_control", the_dict))
+    if (PyModule_Add(module, "mapping_file_control", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -848,10 +822,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_status", the_dict))
+    if (PyModule_Add(module, "mapping_status", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -878,10 +851,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_db_status", the_dict))
+    if (PyModule_Add(module, "mapping_db_status", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -902,10 +874,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_statement_status", the_dict))
+    if (PyModule_Add(module, "mapping_statement_status", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -920,10 +891,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_sync", the_dict))
+    if (PyModule_Add(module, "mapping_sync", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -937,10 +907,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_session_config_options", the_dict))
+    if (PyModule_Add(module, "mapping_session_config_options", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 #endif /* SQLITE_ENABLE_SESSION */
@@ -957,10 +926,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_virtual_table_configuration_options", the_dict))
+    if (PyModule_Add(module, "mapping_virtual_table_configuration_options", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -989,10 +957,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_bestindex_constraints", the_dict))
+    if (PyModule_Add(module, "mapping_bestindex_constraints", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -1006,10 +973,9 @@ add_apsw_constants(PyObject *module)
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_virtual_table_scan_flags", the_dict))
+    if (PyModule_Add(module, "mapping_virtual_table_scan_flags", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }
 
@@ -1124,6 +1090,7 @@ add_apsw_constants(PyObject *module)
         || PyModule_AddIntConstant(module, "SQLITE_DBCONFIG_STMT_SCANSTATUS", SQLITE_DBCONFIG_STMT_SCANSTATUS)
         || PyModule_AddIntConstant(module, "SQLITE_DBCONFIG_TRIGGER_EQP", SQLITE_DBCONFIG_TRIGGER_EQP)
         || PyModule_AddIntConstant(module, "SQLITE_DBCONFIG_TRUSTED_SCHEMA", SQLITE_DBCONFIG_TRUSTED_SCHEMA)
+        || PyModule_AddIntConstant(module, "SQLITE_DBCONFIG_VDBE_TRACE", SQLITE_DBCONFIG_VDBE_TRACE)
         || PyModule_AddIntConstant(module, "SQLITE_DBCONFIG_WRITABLE_SCHEMA", SQLITE_DBCONFIG_WRITABLE_SCHEMA)
         || PyModule_AddIntConstant(module, "SQLITE_DBSTATUS_CACHE_HIT", SQLITE_DBSTATUS_CACHE_HIT)
         || PyModule_AddIntConstant(module, "SQLITE_DBSTATUS_CACHE_MISS", SQLITE_DBSTATUS_CACHE_MISS)
@@ -1291,6 +1258,7 @@ add_apsw_constants(PyObject *module)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_ATTACHED", SQLITE_LIMIT_ATTACHED)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_COLUMN", SQLITE_LIMIT_COLUMN)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_COMPOUND_SELECT", SQLITE_LIMIT_COMPOUND_SELECT)
+        || PyModule_AddIntConstant(module, "SQLITE_LIMIT_CTES", SQLITE_LIMIT_CTES)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_EXPR_DEPTH", SQLITE_LIMIT_EXPR_DEPTH)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_FUNCTION_ARG", SQLITE_LIMIT_FUNCTION_ARG)
         || PyModule_AddIntConstant(module, "SQLITE_LIMIT_LENGTH", SQLITE_LIMIT_LENGTH)
@@ -1313,6 +1281,7 @@ add_apsw_constants(PyObject *module)
         || PyModule_AddIntConstant(module, "SQLITE_LOCK_SHARED", SQLITE_LOCK_SHARED)
         || PyModule_AddIntConstant(module, "SQLITE_MISMATCH", SQLITE_MISMATCH)
         || PyModule_AddIntConstant(module, "SQLITE_MISUSE", SQLITE_MISUSE)
+        || PyModule_AddIntConstant(module, "SQLITE_MOVED", SQLITE_MOVED)
         || PyModule_AddIntConstant(module, "SQLITE_NOLFS", SQLITE_NOLFS)
         || PyModule_AddIntConstant(module, "SQLITE_NOMEM", SQLITE_NOMEM)
         || PyModule_AddIntConstant(module, "SQLITE_NOTADB", SQLITE_NOTADB)

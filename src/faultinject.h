@@ -71,9 +71,9 @@ APSW_FaultInjectControl(const char *faultfunction, const char *filename, const c
 #undef PyMem_Realloc
 #undef PyMemoryView_FromMemory
 #undef PyModuleDef_Init
+#undef PyModule_Add
 #undef PyModule_AddFunctions
 #undef PyModule_AddIntConstant
-#undef PyModule_AddObject
 #undef PyModule_AddObjectRef
 #undef PyModule_AddStringConstant
 #undef PyModule_AddType
@@ -1132,6 +1132,21 @@ APSW_FaultInjectControl(const char *faultfunction, const char *filename, const c
     }                                                                                                                                                \
     _res_PyModuleDef_Init;                                                                                                                           \
 })
+#define PyModule_Add(...) \
+({                                                                                                                                       \
+    __auto_type _res_PyModule_Add = 0 ? PyModule_Add(__VA_ARGS__) : 0;                                                                   \
+                                                                                                                                         \
+    _res_PyModule_Add = (typeof (_res_PyModule_Add))APSW_FaultInjectControl("PyModule_Add", __FILE__, __func__, __LINE__, #__VA_ARGS__); \
+                                                                                                                                         \
+    if ((typeof (_res_PyModule_Add))0x1FACADE == _res_PyModule_Add)                                                                      \
+       _res_PyModule_Add = PyModule_Add(__VA_ARGS__);                                                                                    \
+    else if ((typeof(_res_PyModule_Add))0x2FACADE == _res_PyModule_Add)                                                                  \
+    {                                                                                                                                    \
+        PyModule_Add(__VA_ARGS__);                                                                                                       \
+        _res_PyModule_Add = (typeof (_res_PyModule_Add))18;                                                                              \
+    }                                                                                                                                    \
+    _res_PyModule_Add;                                                                                                                   \
+})
 #define PyModule_AddFunctions(...) \
 ({                                                                                                                                                                  \
     __auto_type _res_PyModule_AddFunctions = 0 ? PyModule_AddFunctions(__VA_ARGS__) : 0;                                                                            \
@@ -1161,21 +1176,6 @@ APSW_FaultInjectControl(const char *faultfunction, const char *filename, const c
         _res_PyModule_AddIntConstant = (typeof (_res_PyModule_AddIntConstant))18;                                                                                         \
     }                                                                                                                                                                     \
     _res_PyModule_AddIntConstant;                                                                                                                                         \
-})
-#define PyModule_AddObject(...) \
-({                                                                                                                                                         \
-    __auto_type _res_PyModule_AddObject = 0 ? PyModule_AddObject(__VA_ARGS__) : 0;                                                                         \
-                                                                                                                                                           \
-    _res_PyModule_AddObject = (typeof (_res_PyModule_AddObject))APSW_FaultInjectControl("PyModule_AddObject", __FILE__, __func__, __LINE__, #__VA_ARGS__); \
-                                                                                                                                                           \
-    if ((typeof (_res_PyModule_AddObject))0x1FACADE == _res_PyModule_AddObject)                                                                            \
-       _res_PyModule_AddObject = PyModule_AddObject(__VA_ARGS__);                                                                                          \
-    else if ((typeof(_res_PyModule_AddObject))0x2FACADE == _res_PyModule_AddObject)                                                                        \
-    {                                                                                                                                                      \
-        PyModule_AddObject(__VA_ARGS__);                                                                                                                   \
-        _res_PyModule_AddObject = (typeof (_res_PyModule_AddObject))18;                                                                                    \
-    }                                                                                                                                                      \
-    _res_PyModule_AddObject;                                                                                                                               \
 })
 #define PyModule_AddObjectRef(...) \
 ({                                                                                                                                                                  \

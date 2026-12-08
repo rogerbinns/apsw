@@ -117,10 +117,9 @@ per_item = """\
         assert(PyErr_Occurred());
         return -1;
     }
-    if (PyModule_AddObject(module, "mapping_NAME", the_dict))
+    if (PyModule_Add(module, "mapping_NAME", the_dict))
     {
         assert(PyErr_Occurred());
-        Py_DECREF(the_dict);
         return -1;
     }"""
 
