@@ -98,7 +98,9 @@ def run_tests():
 
     module.setup()
 
-    unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromModule(module))
+    result = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromModule(module))
+    if not result.wasSuccessful():
+        sys.exit(1)
 
 
 if __name__ == "__main__":
