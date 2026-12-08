@@ -1731,9 +1731,8 @@ apswvtabTransactionMethod(sqlite3_vtab *pVtab, PyObject *name, const char *excep
   {
     PyObject *vargs[] = { NULL, vtable };
     res = PyObject_VectorcallMethod(name, vargs + 1, 1 | PY_VECTORCALL_ARGUMENTS_OFFSET, NULL);
-    if (res)
-      Py_DECREF(res);
-    else
+    Py_XDECREF(res);
+    if (!res)
     {
       sqliteres = MakeSqliteMsgFromPyException(&(pVtab->zErrMsg));
       AddTraceBackHere(__FILE__, __LINE__, exception_name, "{s: O}", "self", vtable);

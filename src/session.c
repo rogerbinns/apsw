@@ -772,8 +772,7 @@ APSWSession_table_filter(PyObject *self_, PyObject *const *fast_args, Py_ssize_t
     ARG_EPILOG(NULL, Session_table_filter_USAGE, );
   }
 
-  Py_CLEAR(self->table_filter);
-  self->table_filter = Py_NewRef(callback);
+  Py_XSETREF(self->table_filter, Py_NewRef(callback));
   sqlite3session_table_filter(self->session, session_table_filter_cb, callback);
 
   Py_RETURN_NONE;

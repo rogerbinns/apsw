@@ -4399,30 +4399,30 @@ class APSW(unittest.TestCase):
         if self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, -1):
             # someone wanted extension loading on by default!  Turn it back off
             self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, 0)
-        self.assertRaises(apsw.ExtensionLoadingError, self.db.loadextension, LOADEXTENSIONFILENAME)
+        self.assertRaises(apsw.ExtensionLoadingError, self.db.load_extension, LOADEXTENSIONFILENAME)
         self.assertEqual(self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, -1), 0)
-        self.db.enableloadextension(False)
-        self.assertRaises(ZeroDivisionError, self.db.enableloadextension, BadIsTrue())
+        self.db.enable_load_extension(False)
+        self.assertRaises(ZeroDivisionError, self.db.enable_load_extension, BadIsTrue())
         # should still be disabled
         self.assertEqual(self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, 0), 0)
-        self.assertRaises(apsw.ExtensionLoadingError, self.db.loadextension, LOADEXTENSIONFILENAME)
+        self.assertRaises(apsw.ExtensionLoadingError, self.db.load_extension, LOADEXTENSIONFILENAME)
         self.assertEqual(self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, 1), 1)
-        self.db.loadextension(LOADEXTENSIONFILENAME)
+        self.db.load_extension(LOADEXTENSIONFILENAME)
         self.assertEqual(self.db.config(apsw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, 0), 0)
-        self.db.enableloadextension(True)
+        self.db.enable_load_extension(True)
         # make sure it checks args
-        self.assertRaises(TypeError, self.db.loadextension)
-        self.assertRaises(TypeError, self.db.loadextension, 12)
-        self.assertRaises(TypeError, self.db.loadextension, "foo", 12)
-        self.assertRaises(TypeError, self.db.loadextension, "foo", "bar", 12)
-        self.db.loadextension(LOADEXTENSIONFILENAME)
+        self.assertRaises(TypeError, self.db.load_extension)
+        self.assertRaises(TypeError, self.db.load_extension, 12)
+        self.assertRaises(TypeError, self.db.load_extension, "foo", 12)
+        self.assertRaises(TypeError, self.db.load_extension, "foo", "bar", 12)
+        self.db.load_extension(LOADEXTENSIONFILENAME)
         c = self.db.cursor()
         self.assertEqual(1, curnext(c.execute("select half(2)"))[0])
         # second entry point hasn't been called yet
         self.assertRaises(apsw.SQLError, c.execute, "select doubleup(2)")
         # load using other entry point
-        self.assertRaises(apsw.ExtensionLoadingError, self.db.loadextension, LOADEXTENSIONFILENAME, "doesntexist")
-        self.db.loadextension(LOADEXTENSIONFILENAME, "alternate_sqlite3_extension_init")
+        self.assertRaises(apsw.ExtensionLoadingError, self.db.load_extension, LOADEXTENSIONFILENAME, "doesntexist")
+        self.db.load_extension(LOADEXTENSIONFILENAME, "alternate_sqlite3_extension_init")
         self.assertEqual(4, curnext(c.execute("select doubleup(2)"))[0])
 
     def testMakeSqliteMsgFromException(self):
@@ -11098,12 +11098,12 @@ def vfstestdb(filename=TESTFILEPREFIX + "testdb2", vfsname="apswtest", closedb=T
 
     if test_load_extension_available:
         # can we use loadextension?
-        db.enableloadextension(True)
+        db.enable_load_extension(True)
         try:
-            db.loadextension("./" * 128 + LOADEXTENSIONFILENAME + "xxx")
+            db.load_extension("./" * 128 + LOADEXTENSIONFILENAME + "xxx")
         except apsw.ExtensionLoadingError:
             pass
-        db.loadextension(LOADEXTENSIONFILENAME)
+        db.load_extension(LOADEXTENSIONFILENAME)
         assert 1 == curnext(db.cursor().execute("select half(2)"))[0]
 
     # Get the routine xCheckReservedLock to be called.  We need a hot journal

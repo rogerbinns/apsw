@@ -2577,33 +2577,14 @@ unicode_exec(PyObject *module)
   if (!state->separator)
     goto error;
 
-  upm = PyType_FromModuleAndSpec(module, &ToUtf8PositionMapper_spec, NULL);
-  if (!upm)
+  if (PyModule_Add(module, "to_utf8_position_mapper",
+                   PyType_FromModuleAndSpec(module, &ToUtf8PositionMapper_spec, NULL))
+      || PyModule_Add(module, "from_utf8_position_mapper",
+                      PyType_FromModuleAndSpec(module, &FromUtf8PositionMapper_spec, NULL))
+      || PyModule_Add(module, "OffsetMapper", PyType_FromModuleAndSpec(module, &OffsetMapper_spec, NULL))
+      || PyModule_AddStringConstant(module, "unicode_version", unicode_version))
     goto error;
-  rc = PyModule_AddObject(module, "to_utf8_position_mapper", upm);
-  if (rc != 0)
-    goto error;
-  upm = NULL; /* ref was stolen in addobject */
 
-  upm = PyType_FromModuleAndSpec(module, &FromUtf8PositionMapper_spec, NULL);
-  if (!upm)
-    goto error;
-  rc = PyModule_AddObject(module, "from_utf8_position_mapper", upm);
-  if (rc != 0)
-    goto error;
-  upm = NULL; /* ref was stolen in addobject */
-
-  upm = PyType_FromModuleAndSpec(module, &OffsetMapper_spec, NULL);
-  if (!upm)
-    goto error;
-  rc = PyModule_AddObject(module, "OffsetMapper", upm);
-  if (rc != 0)
-    goto error;
-  upm = NULL; /* ref was stolen in addobject */
-
-  rc = PyModule_AddStringConstant(module, "unicode_version", unicode_version);
-  if (rc != 0)
-    goto error;
   hard_breaks = PyFrozenSet_New(NULL);
   if (!hard_breaks)
     goto error;
@@ -2621,10 +2602,12 @@ unicode_exec(PyObject *module)
 
   ALL_LINE_HARD_BREAKS
 
-  rc = PyModule_AddObject(module, "hard_breaks", hard_breaks);
-  if (rc != 0)
+  if (PyModule_Add(module, "hard_breaks", hard_breaks))
+  {
+    hard_breaks = NULL; /* ref was stolen */
+
     goto error;
-  hard_breaks = NULL; /* ref was stolen in addobject */
+  }
 
   return 0;
 error:

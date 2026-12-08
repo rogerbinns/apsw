@@ -491,10 +491,9 @@ Connection_close_internal(Connection *self, int force)
         sqlite3_mutex_leave(self->dbmutex);
         return -1;
       }
-      Py_DECREF(dependent);
-      if (!ref)
+      Py_SETREF(dependent, ref);
+      if (!dependent)
         continue;
-      dependent = ref;
     }
 
     /* we don't know if the dependent takes zero or one args.  we do
@@ -1880,15 +1879,8 @@ Connection_set_profile(PyObject *self_, PyObject *const *fast_args, Py_ssize_t f
 
   ASYNC_FASTCALL(self, Connection_set_profile);
 
-  Py_CLEAR(self->tracehooks[0].callback);
-
-  if (callable)
-  {
-    self->tracehooks[0].mask = SQLITE_TRACE_PROFILE;
-    self->tracehooks[0].callback = Py_NewRef(callable);
-  }
-  else
-    self->tracehooks[0].mask = 0;
+  self->tracehooks[0].mask = callable ? SQLITE_TRACE_PROFILE : 0;
+  Py_XSETREF(self->tracehooks[0].callback, Py_XNewRef(callable));
 
   return Connection_update_trace_v2(self);
 }
@@ -2546,8 +2538,7 @@ Connection_internal_set_authorizer(Connection *self, PyObject *callable)
     return NULL;
 
   Py_XSETREF(self->authorizer, Py_XNewRef(callable));
-
-  return Py_None;
+  Py_RETURN_NONE;
 }
 
 /** .. method:: set_authorizer(callable: Authorizer | None) -> None
@@ -5815,7 +5806,7 @@ Connection_drop_modules(PyObject *self_, PyObject *const *fast_args, Py_ssize_t 
 
   DBMUTEX_ENSURE(self);
 
-  if (keep != Py_None)
+  if (!Py_IsNone(keep))
   {
     sequence = PySequence_Fast(keep, "expected a sequence for " Connection_drop_modules_USAGE);
     if (!sequence)
@@ -6091,8 +6082,7 @@ Connection_set_cursor_factory(PyObject *self_, PyObject *value, void *Py_UNUSED(
     PyErr_Format(PyExc_TypeError, "cursor_factory expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->cursor_factory);
-  self->cursor_factory = Py_NewRef(value);
+  Py_XSETREF(self->cursor_factory, Py_NewRef(value));
   return 0;
 }
 
@@ -6209,9 +6199,7 @@ Connection_set_convert_binding(PyObject *self_, PyObject *value, void *Py_UNUSED
     PyErr_Format(PyExc_TypeError, "convert_binding expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->convert_binding);
-  if (value != Py_None)
-    self->convert_binding = Py_NewRef(value);
+  Py_XSETREF(self->convert_binding, Py_IsNone(value) ? NULL : Py_NewRef(value));
   return 0;
 }
 
@@ -6248,9 +6236,7 @@ Connection_set_convert_jsonb(PyObject *self_, PyObject *value, void *Py_UNUSED(u
     PyErr_Format(PyExc_TypeError, "convert_jsonb expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->convert_jsonb);
-  if (value != Py_None)
-    self->convert_jsonb = Py_NewRef(value);
+  Py_XSETREF(self->convert_jsonb, Py_IsNone(value) ? NULL : Py_NewRef(value));
   return 0;
 }
 
@@ -6296,9 +6282,7 @@ Connection_set_exec_trace_attr(PyObject *self_, PyObject *value, void *Py_UNUSED
     PyErr_Format(PyExc_TypeError, "exec_trace expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->exectrace);
-  if (value != Py_None)
-    self->exectrace = Py_NewRef(value);
+  Py_XSETREF(self->exectrace, Py_IsNone(value) ? NULL : Py_XNewRef(value));
   return 0;
 }
 
@@ -6345,9 +6329,7 @@ Connection_set_row_trace_attr(PyObject *self_, PyObject *value, void *Py_UNUSED(
     PyErr_Format(PyExc_TypeError, "row trace expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->rowtrace);
-  if (!Py_IsNone(value))
-    self->rowtrace = Py_NewRef(value);
+  Py_XSETREF(self->rowtrace, Py_IsNone(value) ? NULL : Py_XNewRef(value));
   return 0;
 }
 

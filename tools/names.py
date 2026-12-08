@@ -75,6 +75,19 @@ def run_tests():
                 assert subs[new] == old
             subs[new] = old
 
+    # these have to remain unchanged due to nature of other tests
+    for name in (
+        "exec_trace",
+        "row_trace",
+        "get_connection",
+        "get_description",
+        "get_exec_trace",
+        "get_row_trace",
+        "set_exec_trace",
+        "set_row_trace",
+    ):
+        subs.pop(name, None)
+
     def repl(mo):
         return subs[mo.group(0)]
 

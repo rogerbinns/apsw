@@ -733,10 +733,7 @@ apsw_config(PyObject *Py_UNUSED(self), PyObject *args)
     {
       res = sqlite3_config((int)opt, apsw_logger, logger);
       if (res == SQLITE_OK)
-      {
-        Py_CLEAR(logger_cb);
-        logger_cb = Py_NewRef(logger);
-      }
+        Py_XSETREF(logger_cb, Py_NewRef(logger));
     }
     break;
   }
@@ -2243,11 +2240,8 @@ PyInit_apsw(void)
   PyObject *hooks = PyList_New(0);
   if (!hooks)
     goto fail;
-  if (PyModule_AddObject(m, "connection_hooks", hooks))
-  {
-    Py_DECREF(hooks);
+  if (PyModule_Add(m, "connection_hooks", hooks))
     goto fail;
-  }
 
   /** .. attribute:: SQLITE_VERSION_NUMBER
     :type: int
@@ -2412,19 +2406,13 @@ modules etc. For example::
   PyObject *tmp = get_compile_options();
   if (!tmp)
     goto fail;
-  if (PyModule_AddObject(m, "compile_options", tmp))
-  {
-    Py_DECREF(tmp);
+  if (PyModule_Add(m, "compile_options", tmp))
     goto fail;
-  }
   tmp = get_keywords();
   if (!tmp)
     goto fail;
-  if (PyModule_AddObject(m, "keywords", tmp))
-  {
-    Py_DECREF(tmp);
+  if (PyModule_Add(m, "keywords", tmp))
     goto fail;
-  }
 
   assert(!PyErr_Occurred());
   collections_abc_Mapping = PyImport_ImportModuleAttr(apst.collections_abc, apst.Mapping);

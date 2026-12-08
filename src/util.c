@@ -122,13 +122,11 @@ apsw_write_unraisable(PyObject *hookobject)
   PyObject *result = NULL;
 
   /* fill in the rest of the traceback */
-  PyFrameObject *prev = NULL, *frame = PyThreadState_GetFrame(PyThreadState_GET());
+  PyFrameObject *frame = PyThreadState_GetFrame(PyThreadState_GET());
   while (frame)
   {
     PyTraceBack_Here(frame);
-    prev = PyFrame_GetBack(frame);
-    Py_DECREF(frame);
-    frame = prev;
+    Py_XSETREF(frame, PyFrame_GetBack(frame));
   }
 
   /* Get the exception details - we have to use the legacy deprecated API because

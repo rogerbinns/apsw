@@ -182,6 +182,7 @@ PyObject_HasAttrWithError(PyObject *o, PyObject *attr_name)
 /* Ensure compile error if we used non-with error version */
 #define PyObject_HasAttr "You must use PyObject_HasAttrWithError"
 #define PyDict_GetItem "You must use PyDict_getItemWithError"
+#define  PyModule_AddObject "You must use PyModule_Add"
 
 /* some we made up in the same spirit*/
 static void
@@ -449,6 +450,19 @@ PyImport_ImportModuleAttr(PyObject *mod_name, PyObject *attr_name)
   Py_XDECREF(mod);
   assert((attr && !PyErr_Occurred()) || (!attr && PyErr_Occurred()));
   return attr;
+}
+#endif
+
+#if PY_VERSION_HEX < 0x030d0000
+#undef PyModule_Add
+static int
+PyModule_Add(PyObject *m, const char *name, PyObject *value)
+{
+#include "faultinject.h"
+
+  int r = PyModule_AddObjectRef(m, name, value);
+  Py_XDECREF(value); /* PyModule_Add steals even on failure */
+  return r;
 }
 #endif
 

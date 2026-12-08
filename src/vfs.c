@@ -798,7 +798,7 @@ apswvfspy_xOpen(PyObject *self_, PyObject *const *fast_args, Py_ssize_t fast_nar
   {
     filename = NULL;
   }
-  else if (name->ob_type == &APSWURIFilenameType)
+  else if (Py_IS_TYPE(name, &APSWURIFilenameType))
   {
     filename = ((APSWURIFilename *)name)->filename;
     free_filename = 0;
@@ -2161,7 +2161,7 @@ APSWVFSFile_init(PyObject *self_, PyObject *args, PyObject *kwargs)
     ARG_EPILOG(-1, VFSFile_init_USAGE, Py_XDECREF(fast_kwnames));
   }
 
-  if (Py_TYPE(filename) == &APSWURIFilenameType)
+  if (Py_IS_TYPE(filename, &APSWURIFilenameType))
   {
     self->filename = ((APSWURIFilename *)filename)->filename;
     self->free_filename = 0;

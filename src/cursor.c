@@ -128,7 +128,7 @@ static PyTypeObject APSWCursorType;
   - else cursor is NULL so use value from connection
 */
 
-#define GET_CALLBACK(name) ((self->name == Py_None) ? NULL : (self->name) ? self->name : self->connection->name)
+#define GET_CALLBACK(name) (Py_IsNone(self->name) ? NULL : (self->name) ? self->name : self->connection->name)
 
 #define ROWTRACE GET_CALLBACK(rowtrace)
 
@@ -2110,8 +2110,7 @@ APSWCursor_set_convert_binding(PyObject *self_, PyObject *value, void *Py_UNUSED
     PyErr_Format(PyExc_TypeError, "convert_binding expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->convert_binding);
-  self->convert_binding = Py_NewRef(value);
+  Py_XSETREF(self->convert_binding, Py_NewRef(value));
   return 0;
 }
 
@@ -2157,8 +2156,7 @@ APSWCursor_set_convert_jsonb(PyObject *self_, PyObject *value, void *Py_UNUSED(u
     PyErr_Format(PyExc_TypeError, "convert_jsonb expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->convert_jsonb);
-  self->convert_jsonb = Py_NewRef(value);
+  Py_XSETREF(self->convert_jsonb, Py_NewRef(value));
   return 0;
 }
 
@@ -2203,8 +2201,7 @@ APSWCursor_set_exec_trace_attr(PyObject *self_, PyObject *value, void *Py_UNUSED
     PyErr_Format(PyExc_TypeError, "exec_trace expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->exectrace);
-  self->exectrace = Py_NewRef(value);
+  Py_XSETREF(self->exectrace, Py_NewRef(value));
   return 0;
 }
 
@@ -2249,8 +2246,7 @@ APSWCursor_set_row_trace_attr(PyObject *self_, PyObject *value, void *Py_UNUSED(
     PyErr_Format(PyExc_TypeError, "rowtrace expected a Callable not %s", Py_TypeName(value));
     return -1;
   }
-  Py_CLEAR(self->rowtrace);
-  self->rowtrace = Py_NewRef(value);
+  Py_XSETREF(self->rowtrace, Py_NewRef(value));
   return 0;
 }
 
@@ -2702,8 +2698,7 @@ PyObjectBind_init(PyObject *self_, PyObject *args, PyObject *kwargs)
     PyErr_Format(PyExc_TypeError, "apsw.pyobject takes exactly one value");
     return -1;
   }
-  Py_CLEAR(self->object);
-  self->object = Py_NewRef(PyTuple_GET_ITEM(args, 0));
+  Py_XSETREF(self->object, Py_NewRef(PyTuple_GET_ITEM(args, 0)));
 
   return 0;
 }
