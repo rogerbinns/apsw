@@ -714,9 +714,6 @@
     sqlite3_step((one));                                                      \
 })
 
-#undef sqlite3_stmt_busy
-#define sqlite3_stmt_busy *not used*
-
 #define sqlite3_stmt_explain(one, two) ({                                     \
     assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));  \
     sqlite3_stmt_explain((one), (two));                                       \

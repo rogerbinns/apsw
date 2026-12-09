@@ -1114,7 +1114,6 @@ APSWCursor_step(APSWCursor *self)
       /* FALLTHRU */
 
     case SQLITE_ERROR: /* SQLITE_BUSY is handled here as well */
-      /* there was an error - we need to get actual error code from sqlite3_finalize */
       self->status = C_DONE;
       if (PyErr_Occurred())
         /* we don't care about further errors from the sql */

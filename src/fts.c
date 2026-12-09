@@ -25,6 +25,10 @@ Connection_fts5_api(Connection *self)
     if (res == SQLITE_ROW)
       res = SQLITE_OK;
   }
+
+  sqlite3_reset(stmt);
+
+  assert(!sqlite3_stmt_busy(stmt));
   if (stmt)
     sqlite3_finalize(stmt);
 

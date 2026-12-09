@@ -91,6 +91,7 @@ statementcache_free_statement(StatementCache *sc, APSWStatement *s)
 
   Py_CLEAR(s->query);
 
+  assert(!sqlite3_stmt_busy(s->vdbestatement));
   res = s->vdbestatement ? sqlite3_finalize(s->vdbestatement) : SQLITE_OK;
 
 #if SC_STATEMENT_RECYCLE_BIN_ENTRIES > 0
@@ -156,7 +157,8 @@ statementcache_finalize(StatementCache *sc, APSWStatement *statement)
   else
   {
     /* not caching */
-    res = statementcache_free_statement(sc, statement);
+    res = (statement->vdbestatement) ? sqlite3_reset(statement->vdbestatement) : SQLITE_OK;
+    statementcache_free_statement(sc, statement);
     if (res == SQLITE_OK && PyErr_Occurred())
       res = SQLITE_ERROR;
   }
@@ -262,6 +264,9 @@ statementcache_prepare_internal(StatementCache *sc, const char *utf8, Py_ssize_t
   if (res != SQLITE_OK || PyErr_Occurred())
   {
     SET_EXC(res, sc->db);
+
+    assert(!sqlite3_stmt_busy(vdbestatement));
+
     if (vdbestatement)
       sqlite3_finalize(vdbestatement);
     return res ? res : SQLITE_ERROR;
@@ -269,6 +274,7 @@ statementcache_prepare_internal(StatementCache *sc, const char *utf8, Py_ssize_t
   if (!*tail && tail - utf8 < utf8size)
   {
     PyErr_Format(PyExc_ValueError, "null character in query");
+    assert(!sqlite3_stmt_busy(vdbestatement));
     sqlite3_finalize(vdbestatement);
     return SQLITE_ERROR;
   }
@@ -292,6 +298,7 @@ statementcache_prepare_internal(StatementCache *sc, const char *utf8, Py_ssize_t
     if (res != SQLITE_OK)
     {
       SET_EXC(res, sc->db);
+      assert(!sqlite3_stmt_busy(vdbestatement));
       sqlite3_finalize(vdbestatement);
       return res;
     }
@@ -306,6 +313,7 @@ statementcache_prepare_internal(StatementCache *sc, const char *utf8, Py_ssize_t
     statement = PyMem_Calloc(1, sizeof(APSWStatement));
     if (!statement)
     {
+      assert(!sqlite3_stmt_busy(vdbestatement));
       sqlite3_finalize(vdbestatement);
       res = SQLITE_NOMEM;
       PyErr_NoMemory();
