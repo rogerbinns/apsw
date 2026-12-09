@@ -303,6 +303,9 @@ class AsyncIO:
                     # is a subclass of it
                     self.loop.call_soon_threadsafe(self.set_future_exception, tracker.completion, exc)
 
+            # release refs
+            tracker = _tls.current_call = None
+
     def set_future_result(self, future: asyncio.Future, value: Any):
         if not future.done():
             future.set_result(value)
@@ -442,6 +445,9 @@ class Trio:
                 finally:
                     self.token.run_sync_soon(tracker.completion.set)
 
+            # release refs
+            tracker = _tls.current_call = None
+
     def async_run_coro(self, coro: Coroutine):
         "Called in worker thread to run a coroutine in the event loop"
         try:
@@ -536,6 +542,9 @@ class AnyIO:
 
                 finally:
                     anyio.from_thread.run_sync(tracker.completion.set, token=self.token)
+
+            # release refs
+            tracker = _tls.current_call = None
 
     def async_run_coro(self, coro: Coroutine):
         "Called in worker thread to run a coroutine in the event loop"
