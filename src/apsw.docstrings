@@ -1138,6 +1138,8 @@
 "You can wrap with :class:`io.BufferedWriter`.\n" 
 
 #define  ChangesetBuilder_add_DOC "ChangesetBuilder.add(changeset: ChangesetInput) -> None\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 ":param changeset: The changeset as the bytes, or a stream\n" \
 "\n" \
 "Adds the changeset to the builder\n" \
@@ -1155,6 +1157,8 @@
 
 
 #define  ChangesetBuilder_add_change_DOC "ChangesetBuilder.add_change(change: TableChange) -> None\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 ":param change: An individual change to add.\n" \
 "\n" \
 "You can obtain :class:`TableChange` from :meth:`Changeset.iter` or from the conflict callback\n" \
@@ -1171,7 +1175,9 @@
 
 
 #define  ChangesetBuilder_add_delete_DOC "ChangesetBuilder.add_delete(table: str, indirect: bool, row: SQLiteValues) -> None\n\n" \
-"Adds an ``delete`` change row.  You must have called :meth:`schema` first so\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
+" Adds an ``delete`` change row.  You must have called :meth:`schema` first so\n" \
 " the table can be verified.\n" \
 "\n" \
 ".. seealso::\n" \
@@ -1194,6 +1200,8 @@
 
 
 #define  ChangesetBuilder_add_insert_DOC "ChangesetBuilder.add_insert(table: str, indirect: bool, row: SQLiteValues) -> None\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 "Adds an ``insert`` change row.  You must have called :meth:`schema` first so\n" \
 "the table can be verified.\n" \
 "\n" \
@@ -1216,6 +1224,8 @@
 
 
 #define  ChangesetBuilder_add_update_DOC "ChangesetBuilder.add_update(table: str, indirect: bool, old: SQLiteValues, new: SQLiteValues) -> None\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 "Adds an ``update`` change giving old and new rows. You must have called :meth:`schema` first so\n" \
 "the table can be verified.\n" \
 "\n" \
@@ -1274,11 +1284,15 @@
 
 
 #define  ChangesetBuilder_output_DOC "ChangesetBuilder.output() -> bytes\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 "Produces a changeset of what was built so far\n" \
 "\n" \
 "Calls: `sqlite3changegroup_output <https://sqlite.org/session/sqlite3changegroup_output.html>`__\n" 
 
 #define  ChangesetBuilder_output_stream_DOC "ChangesetBuilder.output_stream(output: SessionStreamOutput) -> None\n\n" \
+"|badge-async-changesetbuilder|\n" \
+"\n" \
 "Produces a streaming changeset of what was built so far\n" \
 "\n" \
 "Calls: `sqlite3changegroup_output_strm <https://sqlite.org/session/sqlite3changegroup_add_strm.html>`__\n" 
@@ -1299,6 +1313,9 @@
 "\n" \
 "You will get :exc:`MisuseError` if changes have already been added, or this method has\n" \
 "already been called.\n" \
+"\n" \
+"After providing an :class:`AsyncConnection`, most methods will become\n" \
+":code:`awaitable` because the database is consulted on each call.\n" \
 "\n" \
 "Calls: `sqlite3changegroup_schema <https://sqlite.org/session/sqlite3changegroup_schema.html>`__\n" 
 
