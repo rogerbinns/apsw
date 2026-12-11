@@ -10,13 +10,8 @@ ReflowComments: false
 # To get C99 initializers to be one per line, the last item must have
 # a trailing comma.  There is no setting.
 
-# CPython macros that have the trailing comma/semi-colon as part of
-# the macro.
-StatementMacros: ["PyObject_HEAD", "PyVarObject_HEAD_INIT"]
-
-# PyVarObject_HEAD_INIT should be part of above, but doesn't work
-# (needs clang-format 17) so until then clang-format off/on needs to
-# be placed around it, and still messes up the next member
+StatementMacros: ["PyObject_HEAD"]
+Macros: ["PyVarObject_HEAD_INIT(t, s)={t, s},"]
 
 # GNU annoyingly indents braces, which takes a whole bunch of settings
 # to undo when you'd expect IndentBraces: false to be sufficient
@@ -35,3 +30,7 @@ BraceWrapping:
 
 # We don't need lots of additional white space, except this is nice
 SpaceBeforeParens: ControlStatements
+
+# Py_BEGIN_ALLOW_THREADS opens a brace that Py_END_ALLOW_THREADS closes.
+MacroBlockBegin: "^Py_BEGIN_ALLOW_THREADS$"
+MacroBlockEnd: "^Py_END_ALLOW_THREADS$"
