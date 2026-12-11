@@ -50,6 +50,7 @@ rst_prolog = """
 
 .. |badge-close| replace:: :ref:`Close <badge_close>`
 
+.. |badge-async-changesetbuilder| replace:: :ref:`ChangesetBuilder <badge_async_changesetbuilder>`
 """
 
 
