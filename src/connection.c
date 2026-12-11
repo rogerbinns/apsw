@@ -1047,8 +1047,9 @@ Connection_blob_open(PyObject *self_, PyObject *const *fast_args, Py_ssize_t fas
   ASYNC_FASTCALL(self, Connection_blob_open);
 
   DBMUTEX_ENSURE(self);
-  res = sqlite3_blob_open(self->db, database, table, column, rowid, writeable, &blob);
-
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_blob_open(self->db, database, table, column, rowid, writeable, &blob);
+  Py_END_ALLOW_THREADS;
   SET_EXC(res, self->db);
   sqlite3_mutex_leave(self->dbmutex);
 
@@ -4848,7 +4849,10 @@ connection_context_manager_exec(Connection *self, const char *sql, int continue_
   }
 
   char *errmsg = NULL;
-  int res = sqlite3_exec(self->db, sql, 0, 0, &errmsg);
+  int res;
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_exec(self->db, sql, 0, 0, &errmsg);
+  Py_END_ALLOW_THREADS;
   if (res != SQLITE_OK)
   {
     /* in these cases we won't create an exception */
@@ -5161,7 +5165,7 @@ Connection_config(PyObject *self_, PyObject *args)
   case SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE:
   case SQLITE_DBCONFIG_ENABLE_COMMENTS:
   case SQLITE_DBCONFIG_FP_DIGITS:
-  {
+  case SQLITE_DBCONFIG_VDBE_TRACE: {
     int opdup, val, current;
     if (!PyArg_ParseTuple(args, "ii", &opdup, &val))
       return NULL;
@@ -5651,7 +5655,9 @@ Connection_table_exists(PyObject *self_, PyObject *const *fast_args, Py_ssize_t 
   ASYNC_FASTCALL(self, Connection_table_exists);
 
   DBMUTEX_ENSURE(self);
-  res = sqlite3_table_column_metadata(self->db, dbname, table_name, NULL, NULL, NULL, NULL, NULL, NULL);
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_table_column_metadata(self->db, dbname, table_name, NULL, NULL, NULL, NULL, NULL, NULL);
+  Py_END_ALLOW_THREADS;
   if (res != SQLITE_OK && res != SQLITE_ERROR)
     SET_EXC(res, self->db);
   sqlite3_mutex_leave(self->dbmutex);
@@ -5708,8 +5714,10 @@ Connection_column_metadata(PyObject *self_, PyObject *const *fast_args, Py_ssize
   ASYNC_FASTCALL(self, Connection_column_metadata);
 
   DBMUTEX_ENSURE(self);
-  res = sqlite3_table_column_metadata(self->db, dbname, table_name, column_name, &datatype, &collseq, &notnull,
-                                      &primarykey, &autoinc);
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_table_column_metadata(self->db, dbname, table_name, column_name, &datatype, &collseq, &notnull,
+                                        &primarykey, &autoinc);
+  Py_END_ALLOW_THREADS;
 
   SET_EXC(res, self->db);
   sqlite3_mutex_leave(self->dbmutex);
@@ -5736,7 +5744,9 @@ Connection_cache_flush(PyObject *self_, PyObject *unused)
   ASYNC_BINARY(self, Connection_cache_flush, self_, unused);
 
   DBMUTEX_ENSURE(self);
-  res = sqlite3_db_cacheflush(self->db);
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_db_cacheflush(self->db);
+  Py_END_ALLOW_THREADS;
   SET_EXC(res, self->db);
   sqlite3_mutex_leave(self->dbmutex);
 

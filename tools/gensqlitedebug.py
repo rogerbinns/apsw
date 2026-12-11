@@ -29,6 +29,33 @@ footer = """
 #endif
 """
 
+# Any calls to these functions must have the GIL released - they can
+# block, call back into APSW or other C code etc.  This list is
+# maintained by having AI tools scan the SQLite source before each
+# release, as well as some parts of the other lists
+functions_gil_released = {
+    "sqlite3_step",
+    "sqlite3_exec",
+    "sqlite3_prepare_v3",
+    "sqlite3_stmt_explain",
+    "sqlite3_blob_(open|read|write|reopen|close)",
+    "sqlite3_backup_(step|finish)",
+    "sqlite3_table_column_metadata",
+    "sqlite3_db_cacheflush",
+    "sqlite3_wal_checkpoint_v2",
+    "sqlite3_open_v2",
+    "sqlite3_load_extension",
+    "sqlite3_serialize",
+    "sqlite3_randomness",
+    "sqlite3_sleep",
+    "sqlite3_complete",
+    "sqlite3_incomplete",
+    "sqlite3changeset_apply_v[23](|_strm)",
+    "sqlite3session_diff",
+    "sqlite3changeset_(concat|invert)",
+    "sqlite3(changeset|changegroup|session|rebaser).*_strm",
+}
+
 # functions_ define how we use functions, with the goal of getting the
 # per database sqlite3* so we can assert the mutex is held.  they are
 # searched in the in the declaration order below
@@ -154,7 +181,8 @@ functions_global = (
     "sqlite3_mutex_held",
     "sqlite3_mutex_(enter|try|leave)",
     # session extension
-    "sqlite3change(group|set)_.*",
+    "sqlite3changeset_.*",
+    "sqlite3changegroup_(new|delete|config|schema|change_(int64|null|double|text|blob))",
     "sqlite3rebaser_.*",
     "sqlite3session_(attach|changeset|changeset_size|changeset_strm|config|delete|diff|enable|indirect|isempty|memory_used|object_config|patchset|patchset_strm|table_filter)",
 )
@@ -275,6 +303,7 @@ functions_arg_one = {
 functions = (
     ("sqlite3_backup_.*", None),
     ("sqlite3_blob_.*", "self->connection->db"),
+    ("sqlite3changegroup_(add|add_change|add_strm|output|output_strm|change_begin|change_finish)", None),
 )
 
 ifdefs = {
@@ -287,6 +316,10 @@ arg_names = ("one", "two", "three", "four", "five", "six", "seven", "eight", "ni
 def call_args(n):
     return ", ".join(f"({a})" for a in arg_names[:n])
 
+def gil_check(name: str) -> str:
+    if any(fullmatch(pattern, name) for pattern in functions_gil_released):
+        return "ASSERT_GIL_NOT_HELD();"
+    return ""
 
 def code_for_name(name: str):
     for pattern in functions_not_used:
@@ -307,7 +340,7 @@ def code_for_name(name: str):
                 check = f"sqlite3_mutex_held(sqlite3_db_mutex({dbget}))"
             return f"""
 #define {name}({", ".join(arg_names[:nargs])}) ({{
-    assert ({check});
+    assert ({check}); {gil_check(name)}
     {name}({call_args(nargs)});
 }})
 """
@@ -317,7 +350,7 @@ def code_for_name(name: str):
             if fullmatch(pattern, name):
                 return f"""
 #define {name}({", ".join(arg_names[:nargs])}) ({{
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));
+    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); {gil_check(name)}
     {name}({call_args(nargs)});
 }})
 """
@@ -326,11 +359,13 @@ def code_for_name(name: str):
         if fullmatch(pattern, name):
             if fullmatch("sqlite3_backup_.*", name):
                 check = "sqlite3_mutex_held(sqlite3_db_mutex(self->dest->db)) && sqlite3_mutex_held(sqlite3_db_mutex(self->source->db))"
+            elif fullmatch("sqlite3changegroup_.*", name):
+                check = "(!self->connection || sqlite3_mutex_held(self->connection->dbmutex))"
             else:
                 check = f"sqlite3_mutex_held(sqlite3_db_mutex({dbget}))"
             return f"""
 #define {name}(...) ({{
-    assert ({check});
+    assert ({check}); {gil_check(name)}
     {name}(__VA_ARGS__);
 }})
 """

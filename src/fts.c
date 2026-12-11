@@ -12,9 +12,12 @@ Connection_fts5_api(Connection *self)
     return self->fts5_api_cached;
 
   int res;
-  sqlite3_stmt *stmt = NULL;
-
   fts5_api *api = NULL;
+
+  DBMUTEX_ENSURE(self);
+  Py_BEGIN_ALLOW_THREADS
+
+  sqlite3_stmt *stmt = NULL;
 
   res = sqlite3_prepare_v3(self->db, "select fts5(?1)", -1, 0, &stmt, NULL);
   if (res == SQLITE_OK)
@@ -31,6 +34,9 @@ Connection_fts5_api(Connection *self)
   assert(!sqlite3_stmt_busy(stmt));
   if (stmt)
     sqlite3_finalize(stmt);
+
+  sqlite3_mutex_leave(self->dbmutex);
+  Py_END_ALLOW_THREADS;
 
   if (res == SQLITE_OK && api)
   {

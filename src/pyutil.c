@@ -472,3 +472,9 @@ reject_attribute_deletion(const char *name)
   PyErr_Format(PyExc_AttributeError, "You can not delete the '%s' attribute", name);
   return -1;
 }
+
+#if PY_VERSION_HEX >= 0x030d0000
+#define ASSERT_GIL_NOT_HELD() assert(!PyGILState_Check() && PyThreadState_GetUnchecked() == NULL)
+#else
+#define ASSERT_GIL_NOT_HELD() assert(!PyGILState_Check() && _PyThreadState_GetUnchecked() == NULL)
+#endif

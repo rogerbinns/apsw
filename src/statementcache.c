@@ -122,11 +122,11 @@ statementcache_finalize(StatementCache *sc, APSWStatement *statement)
   if (!statement)
     return res;
 
+  res = (statement->vdbestatement) ? sqlite3_reset(statement->vdbestatement) : SQLITE_OK;
+
   if (sc && statement->hash != SC_SENTINEL_HASH)
   {
     APSWStatement *evictee = NULL;
-
-    res = sqlite3_reset(statement->vdbestatement);
 
     /*
       https://sqlite.org/forum/forumpost/d72cba6ff7
@@ -157,7 +157,6 @@ statementcache_finalize(StatementCache *sc, APSWStatement *statement)
   else
   {
     /* not caching */
-    res = (statement->vdbestatement) ? sqlite3_reset(statement->vdbestatement) : SQLITE_OK;
     statementcache_free_statement(sc, statement);
     if (res == SQLITE_OK && PyErr_Occurred())
       res = SQLITE_ERROR;

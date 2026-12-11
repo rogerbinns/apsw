@@ -602,6 +602,8 @@ APSWSession_patchset(PyObject *self_, PyObject *const *fast_args, Py_ssize_t fas
 static int
 APSWSession_xOutput(void *pOut, const void *pData, int nData)
 {
+  PyGILState_STATE gilstate = PyGILState_Ensure();
+
   assert(!PyErr_Occurred());
   PyObject *result = NULL, *result2 = NULL;
   PyObject *vargs[] = { NULL, PyMemoryView_FromMemory((char *)pData, nData, PyBUF_READ) };
@@ -615,12 +617,18 @@ APSWSession_xOutput(void *pOut, const void *pData, int nData)
   Py_XDECREF(vargs[1]);
   Py_XDECREF(result);
   Py_XDECREF(result2);
-  return PyErr_Occurred() ? SQLITE_ERROR : SQLITE_OK;
+  int retval = PyErr_Occurred() ? SQLITE_ERROR : SQLITE_OK;
+  PyGILState_Release(gilstate);
+  return retval;
 }
 
 static int
 APSWSession_xInput(void *pIn, void *pData, int *pnData)
 {
+  PyGILState_STATE gilstate = PyGILState_Ensure();
+
+  int retval = SQLITE_OK;
+
   assert(!PyErr_Occurred());
   PyObject *result = NULL;
   PyObject *vargs[] = { NULL, PyLong_FromLong(*pnData) };
@@ -644,20 +652,22 @@ APSWSession_xInput(void *pIn, void *pData, int *pnData)
   {
     AddTraceBackHere(__FILE__, __LINE__, "SessionStreamInput", "{s: O, s: O, s: i}", "xInput", OBJ(pIn), "provided",
                      OBJ(result), "amount_requested", *pnData);
-    Py_XDECREF(result);
-    return MakeSqliteMsgFromPyException(NULL);
+    retval = MakeSqliteMsgFromPyException(NULL);
   }
   Py_XDECREF(result);
-
-  return SQLITE_OK;
+  PyGILState_Release(gilstate);
+  return retval;
 }
 
 static PyObject *
 APSWSession_get_change_patch_set_stream(APSWSession *self, int changeset, PyObject *xOutput)
 {
   assert(sqlite3_mutex_held(self->connection->dbmutex));
-  int rc = changeset ? sqlite3session_changeset_strm(self->session, APSWSession_xOutput, xOutput)
-                     : sqlite3session_patchset_strm(self->session, APSWSession_xOutput, xOutput);
+  int rc;
+  Py_BEGIN_ALLOW_THREADS
+    rc = changeset ? sqlite3session_changeset_strm(self->session, APSWSession_xOutput, xOutput)
+                   : sqlite3session_patchset_strm(self->session, APSWSession_xOutput, xOutput);
+  Py_END_ALLOW_THREADS;
   SET_EXC(rc, NULL);
 
   if (PyErr_Occurred())
@@ -1519,7 +1529,10 @@ APSWChangeset_invert_stream(PyObject *Py_UNUSED(static_method), PyObject *const 
     ARG_EPILOG(NULL, Changeset_invert_stream_USAGE, );
   }
 
-  int rc = sqlite3changeset_invert_strm(APSWSession_xInput, changeset, APSWSession_xOutput, output);
+  int rc;
+  Py_BEGIN_ALLOW_THREADS
+    rc = sqlite3changeset_invert_strm(APSWSession_xInput, changeset, APSWSession_xOutput, output);
+  Py_END_ALLOW_THREADS;
   SET_EXC(rc, NULL);
   if (PyErr_Occurred())
     return NULL;
@@ -1609,7 +1622,10 @@ APSWChangeset_concat_stream(PyObject *Py_UNUSED(static_method), PyObject *const 
     ARG_EPILOG(NULL, Changeset_concat_stream_USAGE, );
   }
 
-  int rc = sqlite3changeset_concat_strm(APSWSession_xInput, A, APSWSession_xInput, B, APSWSession_xOutput, output);
+  int rc;
+  Py_BEGIN_ALLOW_THREADS
+    rc = sqlite3changeset_concat_strm(APSWSession_xInput, A, APSWSession_xInput, B, APSWSession_xOutput, output);
+  Py_END_ALLOW_THREADS;
   SET_EXC(rc, NULL);
   if (PyErr_Occurred())
     return NULL;
@@ -2149,6 +2165,8 @@ APSWChangesetBuilder_close(PyObject *self_, PyObject *Py_UNUSED(unused))
 
 /** .. method:: add(changeset: ChangesetInput) -> None
 
+  |badge-async-changesetbuilder|
+
   :param changeset: The changeset as the bytes, or a stream
 
   Adds the changeset to the builder
@@ -2169,25 +2187,43 @@ APSWChangesetBuilder_add(PyObject *self_, PyObject *const *fast_args, Py_ssize_t
     ARG_EPILOG(NULL, ChangesetBuilder_add_USAGE, );
   }
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_add);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
   int res = SQLITE_ERROR;
 
   if (PyCallable_Check(changeset))
-    res = sqlite3changegroup_add_strm(self->group, APSWSession_xInput, changeset);
+  {
+    Py_BEGIN_ALLOW_THREADS
+      res = sqlite3changegroup_add_strm(self->group, APSWSession_xInput, changeset);
+    Py_END_ALLOW_THREADS;
+  }
   else
   {
     Py_buffer changeset_buffer;
     if (0 != PyObject_GetBufferContiguousBounded(changeset, &changeset_buffer, PyBUF_SIMPLE, INT32_MAX))
-      return NULL;
+      goto finally;
     res = sqlite3changegroup_add(self->group, changeset_buffer.len, changeset_buffer.buf);
     PyBuffer_Release(&changeset_buffer);
   }
   SET_EXC(res, NULL);
+finally:
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
   if (PyErr_Occurred())
     return NULL;
   Py_RETURN_NONE;
 }
 
 /** .. method:: add_change(change: TableChange) -> None
+
+  |badge-async-changesetbuilder|
 
   :param change: An individual change to add.
 
@@ -2215,8 +2251,20 @@ APSWChangesetBuilder_add_change(PyObject *self_, PyObject *const *fast_args, Py_
   if (!change->iter)
     return PyErr_Format(ExcInvalidContext, "The table change has gone out of scope");
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_add_change);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
   int rc = sqlite3changegroup_add_change(self->group, change->iter);
   SET_EXC(rc, NULL);
+
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
 
   if (PyErr_Occurred())
     return NULL;
@@ -2367,6 +2415,8 @@ APSWChangesetBuilder_row(APSWChangesetBuilder *self, int new, PyObject *row)
 
 /** .. method:: add_insert(table: str, indirect: bool, row: SQLiteValues) -> None
 
+  |badge-async-changesetbuilder|
+
   Adds an ``insert`` change row.  You must have called :meth:`schema` first so
   the table can be verified.
 
@@ -2398,14 +2448,22 @@ APSWChangesetBuilder_add_insert(PyObject *self_, PyObject *const *fast_args, Py_
     ARG_EPILOG(NULL, ChangesetBuilder_add_insert_USAGE, );
   }
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_add_insert);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
   char *zErr = NULL;
 
   int res = sqlite3changegroup_change_begin(self->group, SQLITE_INSERT, table, indirect, &zErr);
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
 
   APSWChangesetBuilder_row(self, 1, row);
@@ -2414,13 +2472,22 @@ APSWChangesetBuilder_add_insert(PyObject *self_, PyObject *const *fast_args, Py_
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
+
+finally:
+  if (zErr)
+    sqlite3_free(zErr);
+
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
+
   return PyErr_Occurred() ? NULL : Py_NewRef(Py_None);
 }
 
 /** .. method:: add_delete(table: str, indirect: bool, row: SQLiteValues) -> None
+
+  |badge-async-changesetbuilder|
 
   Adds an ``delete`` change row.  You must have called :meth:`schema` first so
   the table can be verified.
@@ -2454,14 +2521,22 @@ APSWChangesetBuilder_add_delete(PyObject *self_, PyObject *const *fast_args, Py_
     ARG_EPILOG(NULL, ChangesetBuilder_add_delete_USAGE, );
   }
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_add_delete);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
   char *zErr = NULL;
 
   int res = sqlite3changegroup_change_begin(self->group, SQLITE_DELETE, table, indirect, &zErr);
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
 
   APSWChangesetBuilder_row(self, 0, row);
@@ -2470,13 +2545,21 @@ APSWChangesetBuilder_add_delete(PyObject *self_, PyObject *const *fast_args, Py_
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
+
+finally:
+  if (zErr)
+    sqlite3_free(zErr);
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
+
   return PyErr_Occurred() ? NULL : Py_NewRef(Py_None);
 }
 
 /** .. method:: add_update(table: str, indirect: bool, old: SQLiteValues, new: SQLiteValues) -> None
+
+  |badge-async-changesetbuilder|
 
   Adds an ``update`` change giving old and new rows. You must have called :meth:`schema` first so
   the table can be verified.
@@ -2514,14 +2597,22 @@ APSWChangesetBuilder_add_update(PyObject *self_, PyObject *const *fast_args, Py_
     ARG_EPILOG(NULL, ChangesetBuilder_add_update_USAGE, );
   }
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_add_update);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
   char *zErr = NULL;
 
   int res = sqlite3changegroup_change_begin(self->group, SQLITE_UPDATE, table, indirect, &zErr);
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
 
   APSWChangesetBuilder_row(self, 0, old);
@@ -2532,9 +2623,13 @@ APSWChangesetBuilder_add_update(PyObject *self_, PyObject *const *fast_args, Py_
   if (res != SQLITE_OK)
   {
     make_exception_with_message(res, zErr, -1);
-    sqlite3_free(zErr);
-    return NULL;
+    goto finally;
   }
+finally:
+  if (zErr)
+    sqlite3_free(zErr);
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
   return PyErr_Occurred() ? NULL : Py_NewRef(Py_None);
 }
 
@@ -2547,6 +2642,9 @@ APSWChangesetBuilder_add_update(PyObject *self_, PyObject *const *fast_args, Py_
 
   You will get :exc:`MisuseError` if changes have already been added, or this method has
   already been called.
+
+  After providing an :class:`AsyncConnection`, most methods will become
+  :code:`awaitable` because the database is consulted on each call.
 
   -* sqlite3changegroup_schema
  */
@@ -2589,12 +2687,14 @@ APSWChangesetBuilder_schema(PyObject *self_, PyObject *const *fast_args, Py_ssiz
 
 /** .. method:: output() -> bytes
 
+  |badge-async-changesetbuilder|
+
   Produces a changeset of what was built so far
 
   -* sqlite3changegroup_output
  */
 static PyObject *
-APSWChangesetBuilder_output(PyObject *self_, PyObject *Py_UNUSED(unused))
+APSWChangesetBuilder_output(PyObject *self_, PyObject *unused)
 {
   APSWChangesetBuilder *self = (APSWChangesetBuilder *)self_;
 
@@ -2603,6 +2703,14 @@ APSWChangesetBuilder_output(PyObject *self_, PyObject *Py_UNUSED(unused))
   int nData;
   void *pData = NULL;
 
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_BINARY(self->connection, APSWChangesetBuilder_output, self_, unused);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
   int rc = sqlite3changegroup_output(self->group, &nData, &pData);
   PyObject *result = NULL;
   if (rc != SQLITE_OK)
@@ -2611,10 +2719,14 @@ APSWChangesetBuilder_output(PyObject *self_, PyObject *Py_UNUSED(unused))
     result = PyBytes_FromStringAndSize((const char *)pData, nData);
   if (pData)
     sqlite3_free(pData);
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
   return result;
 }
 
 /** .. method:: output_stream(output: SessionStreamOutput) -> None
+
+  |badge-async-changesetbuilder|
 
   Produces a streaming changeset of what was built so far
 
@@ -2635,8 +2747,23 @@ APSWChangesetBuilder_output_stream(PyObject *self_, PyObject *const *fast_args, 
     ARG_EPILOG(NULL, ChangesetBuilder_output_stream_USAGE, );
   }
 
-  int rc = sqlite3changegroup_output_strm(self->group, APSWSession_xOutput, output);
+  sqlite3_mutex *mutex = NULL;
+
+  if (self->connection)
+  {
+    ASYNC_FASTCALL(self->connection, APSWChangesetBuilder_output_stream);
+    DBMUTEX_ENSURE(self->connection);
+    mutex = self->connection->dbmutex;
+  }
+
+  int rc;
+  Py_BEGIN_ALLOW_THREADS
+    rc = sqlite3changegroup_output_strm(self->group, APSWSession_xOutput, output);
+  Py_END_ALLOW_THREADS;
   SET_EXC(rc, NULL);
+
+  if (mutex)
+    sqlite3_mutex_leave(mutex);
 
   if (PyErr_Occurred())
     return NULL;
@@ -2807,7 +2934,10 @@ APSWRebaser_rebase_stream(PyObject *self_, PyObject *const *fast_args, Py_ssize_
     ARG_EPILOG(NULL, Rebaser_rebase_stream_USAGE, );
   }
 
-  int rc = sqlite3rebaser_rebase_strm(self->rebaser, APSWSession_xInput, changeset, APSWSession_xOutput, output);
+  int rc;
+  Py_BEGIN_ALLOW_THREADS
+    rc = sqlite3rebaser_rebase_strm(self->rebaser, APSWSession_xInput, changeset, APSWSession_xOutput, output);
+  Py_END_ALLOW_THREADS;
   SET_EXC(rc, NULL);
   if (PyErr_Occurred())
     return NULL;

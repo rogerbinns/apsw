@@ -19,6 +19,15 @@ for quoting identifiers, and updated all code to use them. (:issue:`647`)
 Async: fixed handling cancellation of :meth:`Connection.as_async`
 (:issue:`646`)
 
+Async: **backwards incompatible change** methods on
+:class:`ChangesetBuilder` are :code:`awaitable` after
+:meth:`ChangesetBuilder.schema` is called with an async
+:class:`Connection`. (:issue:`644`)
+
+Updated locations where the SQLite database mutex needed to be
+acquired, and the GIL needed to be released, based on audit.
+(:issue:`645` has some)
+
 Tests that are skipped because SQLite optional extensions and
 configuration are not available now show they are skipped and why.
 Previously the skipping was silent.  PyPI builds have almost no

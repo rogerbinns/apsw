@@ -168,6 +168,7 @@ resetcursor(APSWCursor *self, int force)
 
   if (self->statement)
   {
+    assert(sqlite3_mutex_held(self->connection->dbmutex));
     res = statementcache_finalize(self->connection->stmtcache, self->statement);
     if (res == SQLITE_OK && PyErr_Occurred())
       res = SQLITE_ERROR;

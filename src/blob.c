@@ -836,7 +836,9 @@ APSWBlob_reopen(PyObject *self_, PyObject *const *fast_args, Py_ssize_t fast_nar
   self->curoffset = 0;
 
   DBMUTEX_ENSURE(self->connection);
-  res = sqlite3_blob_reopen(self->pBlob, rowid);
+  Py_BEGIN_ALLOW_THREADS
+    res = sqlite3_blob_reopen(self->pBlob, rowid);
+  Py_END_ALLOW_THREADS;
 
   MakeExistingException(); /* a vfs error could cause this */
 
