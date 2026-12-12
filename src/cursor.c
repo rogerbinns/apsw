@@ -948,12 +948,16 @@ APSWCursor_dobindings(APSWCursor *self)
   /* nb sqlite starts bind args at one not zero */
   for (arg = 1; arg <= nargs; arg++)
   {
-    obj = PySequence_Fast_GET_ITEM(self->bindings, arg - 1 + self->bindingsoffset);
+    obj = PySequence_GetItem(self->bindings, arg - 1 + self->bindingsoffset);
+    if (!obj)
+      return -1;
     if (APSWCursor_dobinding(self, arg, obj))
     {
       assert(PyErr_Occurred());
+      Py_DECREF(obj);
       return -1;
     }
+    Py_DECREF(obj);
   }
 
   self->bindingsoffset += nargs;
