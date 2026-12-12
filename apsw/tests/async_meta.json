@@ -34,6 +34,7 @@
             "filename_journal",
             "filename_wal",
             "get_autocommit",
+            "limit",
             "last_insert_rowid",
             "in_transaction",
             "system_errno",
@@ -51,7 +52,6 @@
             "get_exec_trace",
             "get_row_trace",
             "interrupt",
-            "limit",
             "set_exec_trace",
             "set_row_trace",
             "sqlite3_pointer"

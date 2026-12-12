@@ -1480,7 +1480,11 @@ Connection_limit(PyObject *self_, PyObject *const *fast_args, Py_ssize_t fast_na
     ARG_OPTIONAL ARG_int(newval);
     ARG_EPILOG(NULL, Connection_limit_USAGE, );
   }
+
+  ASYNC_FASTCALL(self, Connection_limit);
+  DBMUTEX_ENSURE(self);
   res = sqlite3_limit(self->db, id, newval);
+  sqlite3_mutex_leave(self->dbmutex);
 
   return PyLong_FromLong(res);
 }

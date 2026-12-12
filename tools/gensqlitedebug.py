@@ -165,7 +165,6 @@ functions_global = (
     "sqlite3_backup_(pagecount|remaining)",
     "sqlite3_blob_bytes",
     "sqlite3_is_interrupted",
-    "sqlite3_limit",
     "sqlite3_stmt_(isexplain|readonly)",
     # can't get to db from these
     "sqlite3_filename_(database|journal|wal)",
@@ -258,6 +257,7 @@ functions_arg_one = {
         "sqlite3_busy_handler",
         "sqlite3_collation_needed",
         "sqlite3_(commit|rollback)_hook",
+        "sqlite3_limit",
         "sqlite3_overload_function",
         "sqlite3_set_authorizer",
         "sqlite3_update_hook",

@@ -19,10 +19,11 @@ for quoting identifiers, and updated all code to use them. (:issue:`647`)
 Async: fixed handling cancellation of :meth:`Connection.as_async`
 (:issue:`646`)
 
-Async: **backwards incompatible change** methods on
-:class:`ChangesetBuilder` are :code:`awaitable` after
-:meth:`ChangesetBuilder.schema` is called with an async
-:class:`Connection`. (:issue:`644`)
+Async: **backwards incompatible changes** due to SQLite mutex handling
+for :class:`AsyncConnection`.  :meth:`Connection.limit` becomes
+:code:`awaitable`, as are methods on :class:`ChangesetBuilder` but
+only after :meth:`ChangesetBuilder.schema` is called with an
+:class:`AsyncConnection`. (:issue:`644`)
 
 Updated locations where the SQLite database mutex needed to be
 acquired, and the GIL needed to be released, based on audit.

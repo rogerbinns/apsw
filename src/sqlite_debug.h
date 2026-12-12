@@ -451,6 +451,11 @@
 #undef sqlite3_libversion_number
 #define sqlite3_libversion_number *not used*
 
+#define sqlite3_limit(one, two, three) ({                 \
+    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
+    sqlite3_limit((one), (two), (three));                 \
+})
+
 #define sqlite3_load_extension(one, two, three, four) ({                        \
     assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
     sqlite3_load_extension((one), (two), (three), (four));                      \
