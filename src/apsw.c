@@ -340,6 +340,9 @@ static int allow_missing_dict_bindings = 0;
   about 5% of the CPU time using Carray versus passing each value in one at a
   time via Python.
 
+  The underlying numeric array, strings, or blobs are not copied - SQLite
+  references them directly.
+
   See the :ref:`example <example_carray>`.
 
   :param object: For numbers, any object that implements the buffer protocol as
