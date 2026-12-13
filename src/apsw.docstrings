@@ -43,6 +43,9 @@
 "about 5% of the CPU time using Carray versus passing each value in one at a\n" \
 "time via Python.\n" \
 "\n" \
+"The underlying numeric array, strings, or blobs are not copied - SQLite\n" \
+"references them directly.\n" \
+"\n" \
 "See the :ref:`example <example_carray>`.\n" \
 "\n" \
 ":param object: For numbers, any object that implements the buffer protocol as\n" \
@@ -808,12 +811,12 @@
 "as defined in :pep:`0343`.  The :meth:`~Backup.__exit__` method ensures that backup\n" \
 "is :meth:`finished <Backup.finish>`.\n" 
 
-#define  Backup_exit_DOC "Backup.__exit__(etype: type[BaseException] | None, evalue: type[BaseException] | None, etraceback: types.TracebackType | None) -> bool\n\n" \
+#define  Backup_exit_DOC "Backup.__exit__(etype: type[BaseException] | None, evalue: BaseException | None, etraceback: types.TracebackType | None) -> bool\n\n" \
 "Implements context manager in conjunction with :meth:`~Backup.__enter__` ensuring\n" \
 "that the copy is :meth:`finished <Backup.finish>`.\n" 
 
 #define Backup_exit_KWNAMES "etype", "evalue", "etraceback"
-#define Backup_exit_USAGE "Backup.__exit__(etype: type[BaseException] | None, evalue: type[BaseException] | None, etraceback: types.TracebackType | None) -> bool"
+#define Backup_exit_USAGE "Backup.__exit__(etype: type[BaseException] | None, evalue: BaseException | None, etraceback: types.TracebackType | None) -> bool"
 
 #define Backup_exit_CHECK do { \
   assert(__builtin_types_compatible_p(typeof(etype), PyObject *)); \

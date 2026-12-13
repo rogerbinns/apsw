@@ -298,6 +298,9 @@ def carray(object: Buffer | tuple[str, ...] | tuple[Buffer, ...], *, start: int 
     about 5% of the CPU time using Carray versus passing each value in one at a
     time via Python.
 
+    The underlying numeric array, strings, or blobs are not copied - SQLite
+    references them directly.
+
     See the :ref:`example <example_carray>`.
 
     :param object: For numbers, any object that implements the buffer protocol as
@@ -884,7 +887,7 @@ class Backup:
         is :meth:`finished <Backup.finish>`."""
         ...
 
-    def __exit__(self, etype: type[BaseException] | None, evalue: type[BaseException] | None, etraceback: types.TracebackType | None) -> bool:
+    def __exit__(self, etype: type[BaseException] | None, evalue: BaseException | None, etraceback: types.TracebackType | None) -> bool:
         """Implements context manager in conjunction with :meth:`~Backup.__enter__` ensuring
         that the copy is :meth:`finished <Backup.finish>`."""
         ...
@@ -7195,7 +7198,7 @@ class AsyncConnection:
         Calls: `sqlite3_last_insert_rowid <https://sqlite.org/c3ref/last_insert_rowid.html>`__"""
         ...
 
-    def limit(self, id: int, newval: int = -1) -> int:
+    async def limit(self, id: int, newval: int = -1) -> int:
         """If called with one parameter then the current limit for that *id* is
         returned.  If called with two then the limit is set to *newval*.
 
