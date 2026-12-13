@@ -5,10 +5,6 @@ Programs
 --------
 
                 
-sqlite3_dbdump (`doc <https://sqlite.org/src/file?ci=trunk&name=ext%2fmisc%2fdbdump.c>`__)
-
-   Converts the content of a SQLite database into UTF-8 text SQL statements that can be used to exactly recreate the original database
-
 sqlite3_dbhash (`doc <https://sqlite.org/src/file?ci=trunk&name=tool%2fdbhash.c>`__)
 
    Computes SHA1 of the contents of a SQLite database

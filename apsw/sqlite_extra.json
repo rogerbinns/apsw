@@ -107,10 +107,6 @@
         "description": "Utility functions for SQL archives",
         "type": "extension"
     },
-    "sqlite3_dbdump": {
-        "description": "Converts the content of a SQLite database into UTF-8 text SQL statements that can be used to exactly recreate the original database",
-        "type": "executable"
-    },
     "sqlite3_dbhash": {
         "description": "Computes SHA1 of the contents of a SQLite database",
         "type": "executable"
