@@ -1,6 +1,7 @@
 name: Build & Publish TEST pypi
 
 on: workflow_dispatch
+permissions: {}
 
 jobs:
 
@@ -14,6 +15,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Build ${{ matrix.os }} ${{ matrix.pyver }}
         uses: pypa/cibuildwheel@v4.3
@@ -37,6 +40,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Build pyodide wheel ${{ matrix.pyver }}
         uses: pypa/cibuildwheel@v4.3
@@ -57,6 +62,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Create source dist
       run: python setup.py sdist --for-pypi
