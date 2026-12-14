@@ -473,8 +473,4 @@ reject_attribute_deletion(const char *name)
   return -1;
 }
 
-#if PY_VERSION_HEX >= 0x030d0000
-#define ASSERT_GIL_NOT_HELD() assert(!PyGILState_Check() && PyThreadState_GetUnchecked() == NULL)
-#else
-#define ASSERT_GIL_NOT_HELD() assert(!PyGILState_Check() && _PyThreadState_UncheckedGet() == NULL)
-#endif
+#define ASSERT_GIL_NOT_HELD() assert(!PyGILState_Check())
