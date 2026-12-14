@@ -8,69 +8,73 @@
 
 #if !defined(NDEBUG) && defined(SQLITE_DEBUG) && defined(APSW_DEBUG) && !(defined(_MSC_VER) && !defined(__clang__))
 
-#undef DBMUTEX_ASSERT
-#define DBMUTEX_ASSERT(x) do { assert(sqlite3_mutex_held(sqlite3_db_mutex((x)))); } while(0)
+/* null friendly versions of the macros */
+#define apsw_sqlite3_mutex_held(mutex) (!(mutex) || sqlite3_mutex_held((mutex)))
+#define apsw_sqlite3_db_mutex(db) ((db)?sqlite3_db_mutex(db):NULL)
 
-#define sqlite3_aggregate_context(one, two) ({                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_aggregate_context((one), (two));                                           \
+#undef DBMUTEX_ASSERT
+#define DBMUTEX_ASSERT(x) do { assert(apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex((x)))); } while(0)
+
+#define sqlite3_aggregate_context(one, two) ({                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_aggregate_context((one), (two));                                                     \
 })
 
 #undef sqlite3_auto_extension
 #define sqlite3_auto_extension *not used*
 
-#define sqlite3_autovacuum_pages(one, two, three, four) ({    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));       \
-    sqlite3_autovacuum_pages((one), (two), (three), (four));  \
+#define sqlite3_autovacuum_pages(one, two, three, four) ({          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_autovacuum_pages((one), (two), (three), (four));        \
 })
 
-#define sqlite3_backup_init(one, two, three, four) ({                                                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)) && sqlite3_mutex_held(sqlite3_db_mutex(three)));   \
-    sqlite3_backup_init((one), (two), (three), (four));                                                  \
+#define sqlite3_backup_init(one, two, three, four) ({                                                                        \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)) && apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(three)));   \
+    sqlite3_backup_init((one), (two), (three), (four));                                                                      \
 })
 
-#define sqlite3_backup_step(...) ({                                                                                                                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(self->dest->db)) && sqlite3_mutex_held(sqlite3_db_mutex(self->source->db))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_backup_step(__VA_ARGS__);                                                                                                                \
+#define sqlite3_backup_step(...) ({                                                                                                                                      \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(self->dest->db)) && apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(self->source->db))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_backup_step(__VA_ARGS__);                                                                                                                                    \
 })
 
 #undef sqlite3_bind_blob
 #define sqlite3_bind_blob *not used*
 
-#define sqlite3_bind_blob64(one, two, three, four, five) ({                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_blob64((one), (two), (three), (four), (five));                \
+#define sqlite3_bind_blob64(one, two, three, four, five) ({                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_blob64((one), (two), (three), (four), (five));                          \
 })
 
-#define sqlite3_bind_double(one, two, three) ({                                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_double((one), (two), (three));                                \
+#define sqlite3_bind_double(one, two, three) ({                                          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_double((one), (two), (three));                                          \
 })
 
 #undef sqlite3_bind_int
 #define sqlite3_bind_int *not used*
 
-#define sqlite3_bind_int64(one, two, three) ({                                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_int64((one), (two), (three));                                 \
+#define sqlite3_bind_int64(one, two, three) ({                                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_int64((one), (two), (three));                                           \
 })
 
-#define sqlite3_bind_null(one, two) ({                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_null((one), (two));                                           \
+#define sqlite3_bind_null(one, two) ({                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_null((one), (two));                                                     \
 })
 
 #undef sqlite3_bind_parameter_index
 #define sqlite3_bind_parameter_index *not used*
 
-#define sqlite3_bind_parameter_name(one, two) ({                               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_parameter_name((one), (two));                                 \
+#define sqlite3_bind_parameter_name(one, two) ({                                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_parameter_name((one), (two));                                           \
 })
 
-#define sqlite3_bind_pointer(one, two, three, four, five) ({                   \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_pointer((one), (two), (three), (four), (five));               \
+#define sqlite3_bind_pointer(one, two, three, four, five) ({                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_pointer((one), (two), (three), (four), (five));                         \
 })
 
 #undef sqlite3_bind_text
@@ -79,9 +83,9 @@
 #undef sqlite3_bind_text16
 #define sqlite3_bind_text16 *not used*
 
-#define sqlite3_bind_text64(one, two, three, four, five, six) ({               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_text64((one), (two), (three), (four), (five), (six));         \
+#define sqlite3_bind_text64(one, two, three, four, five, six) ({                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_text64((one), (two), (three), (four), (five), (six));                   \
 })
 
 #undef sqlite3_bind_value
@@ -90,39 +94,39 @@
 #undef sqlite3_bind_zeroblob
 #define sqlite3_bind_zeroblob *not used*
 
-#define sqlite3_bind_zeroblob64(one, two, three) ({                            \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_bind_zeroblob64((one), (two), (three));                            \
+#define sqlite3_bind_zeroblob64(one, two, three) ({                                      \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_bind_zeroblob64((one), (two), (three));                                      \
 })
 
-#define sqlite3_blob_open(one, two, three, four, five, six, seven) ({           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_blob_open((one), (two), (three), (four), (five), (six), (seven));   \
+#define sqlite3_blob_open(one, two, three, four, five, six, seven) ({                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_blob_open((one), (two), (three), (four), (five), (six), (seven));             \
 })
 
-#define sqlite3_blob_read(...) ({                                                                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_blob_read(__VA_ARGS__);                                                              \
+#define sqlite3_blob_read(...) ({                                                                          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_blob_read(__VA_ARGS__);                                                                        \
 })
 
-#define sqlite3_blob_reopen(...) ({                                                              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_blob_reopen(__VA_ARGS__);                                                            \
+#define sqlite3_blob_reopen(...) ({                                                                        \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_blob_reopen(__VA_ARGS__);                                                                      \
 })
 
-#define sqlite3_blob_write(...) ({                                                               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_blob_write(__VA_ARGS__);                                                             \
+#define sqlite3_blob_write(...) ({                                                                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(self->connection->db))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_blob_write(__VA_ARGS__);                                                                       \
 })
 
-#define sqlite3_busy_handler(one, two, three) ({          \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_busy_handler((one), (two), (three));          \
+#define sqlite3_busy_handler(one, two, three) ({                    \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_busy_handler((one), (two), (three));                    \
 })
 
-#define sqlite3_busy_timeout(one, two) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_busy_timeout((one), (two));                   \
+#define sqlite3_busy_timeout(one, two) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_busy_timeout((one), (two));                             \
 })
 
 #undef sqlite3_cancel_auto_extension
@@ -131,54 +135,54 @@
 #undef sqlite3_carray_bind
 #define sqlite3_carray_bind *not used*
 
-#define sqlite3_carray_bind_v2(one, two, three, four, five, six, seven) ({          \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));        \
-    sqlite3_carray_bind_v2((one), (two), (three), (four), (five), (six), (seven));  \
+#define sqlite3_carray_bind_v2(one, two, three, four, five, six, seven) ({               \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_carray_bind_v2((one), (two), (three), (four), (five), (six), (seven));       \
 })
 
 #undef sqlite3_changes
 #define sqlite3_changes *not used*
 
-#define sqlite3_changes64(one) ({                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_changes64((one));                             \
+#define sqlite3_changes64(one) ({                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_changes64((one));                                       \
 })
 
-#define sqlite3_clear_bindings(one) ({                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_clear_bindings((one));                                             \
+#define sqlite3_clear_bindings(one) ({                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_clear_bindings((one));                                                       \
 })
 
-#define sqlite3_collation_needed(one, two, three) ({      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_collation_needed((one), (two), (three));      \
+#define sqlite3_collation_needed(one, two, three) ({                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_collation_needed((one), (two), (three));                \
 })
 
 #undef sqlite3_collation_needed16
 #define sqlite3_collation_needed16 *not used*
 
-#define sqlite3_column_blob(one, two) ({                                       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_blob((one), (two));                                         \
+#define sqlite3_column_blob(one, two) ({                                                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_blob((one), (two));                                                   \
 })
 
-#define sqlite3_column_bytes(one, two) ({                                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_bytes((one), (two));                                        \
+#define sqlite3_column_bytes(one, two) ({                                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_bytes((one), (two));                                                  \
 })
 
 #undef sqlite3_column_bytes16
 #define sqlite3_column_bytes16 *not used*
 
-#define sqlite3_column_count(one) ({                                           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_count((one));                                               \
+#define sqlite3_column_count(one) ({                                                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_count((one));                                                         \
 })
 
 #ifdef SQLITE_ENABLE_COLUMN_METADATA
-#define sqlite3_column_database_name(one, two) ({                              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_database_name((one), (two));                                \
+#define sqlite3_column_database_name(one, two) ({                                        \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_database_name((one), (two));                                          \
 })
 #endif
 
@@ -187,39 +191,39 @@
 #define sqlite3_column_database_name16 *not used*
 #endif
 
-#define sqlite3_column_decltype(one, two) ({                                   \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_decltype((one), (two));                                     \
+#define sqlite3_column_decltype(one, two) ({                                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_decltype((one), (two));                                               \
 })
 
 #undef sqlite3_column_decltype16
 #define sqlite3_column_decltype16 *not used*
 
-#define sqlite3_column_double(one, two) ({                                     \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_double((one), (two));                                       \
+#define sqlite3_column_double(one, two) ({                                               \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_double((one), (two));                                                 \
 })
 
 #undef sqlite3_column_int
 #define sqlite3_column_int *not used*
 
-#define sqlite3_column_int64(one, two) ({                                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_int64((one), (two));                                        \
+#define sqlite3_column_int64(one, two) ({                                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_int64((one), (two));                                                  \
 })
 
-#define sqlite3_column_name(one, two) ({                                       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_name((one), (two));                                         \
+#define sqlite3_column_name(one, two) ({                                                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_name((one), (two));                                                   \
 })
 
 #undef sqlite3_column_name16
 #define sqlite3_column_name16 *not used*
 
 #ifdef SQLITE_ENABLE_COLUMN_METADATA
-#define sqlite3_column_origin_name(one, two) ({                                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_origin_name((one), (two));                                  \
+#define sqlite3_column_origin_name(one, two) ({                                          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_origin_name((one), (two));                                            \
 })
 #endif
 
@@ -229,9 +233,9 @@
 #endif
 
 #ifdef SQLITE_ENABLE_COLUMN_METADATA
-#define sqlite3_column_table_name(one, two) ({                                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_table_name((one), (two));                                   \
+#define sqlite3_column_table_name(one, two) ({                                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_table_name((one), (two));                                             \
 })
 #endif
 
@@ -240,27 +244,27 @@
 #define sqlite3_column_table_name16 *not used*
 #endif
 
-#define sqlite3_column_text(one, two) ({                                       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_text((one), (two));                                         \
+#define sqlite3_column_text(one, two) ({                                                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_text((one), (two));                                                   \
 })
 
 #undef sqlite3_column_text16
 #define sqlite3_column_text16 *not used*
 
-#define sqlite3_column_type(one, two) ({                                       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_type((one), (two));                                         \
+#define sqlite3_column_type(one, two) ({                                                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_type((one), (two));                                                   \
 })
 
-#define sqlite3_column_value(one, two) ({                                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_column_value((one), (two));                                        \
+#define sqlite3_column_value(one, two) ({                                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_column_value((one), (two));                                                  \
 })
 
-#define sqlite3_commit_hook(one, two, three) ({           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_commit_hook((one), (two), (three));           \
+#define sqlite3_commit_hook(one, two, three) ({                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_commit_hook((one), (two), (three));                     \
 })
 
 #undef sqlite3_compileoption_used
@@ -276,7 +280,7 @@
 #define sqlite3_create_collation16 *not used*
 
 #define sqlite3_create_collation_v2(one, two, three, four, five, six) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));               \
     sqlite3_create_collation_v2((one), (two), (three), (four), (five), (six));  \
 })
 
@@ -290,7 +294,7 @@
 #define sqlite3_create_function16 *not used*
 
 #define sqlite3_create_function_v2(one, two, three, four, five, six, seven, eight, nine) ({              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));                                                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));                                        \
     sqlite3_create_function_v2((one), (two), (three), (four), (five), (six), (seven), (eight), (nine));  \
 })
 
@@ -298,126 +302,126 @@
 #define sqlite3_create_module *not used*
 
 #define sqlite3_create_module_v2(one, two, three, four, five) ({      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));               \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));     \
     sqlite3_create_module_v2((one), (two), (three), (four), (five));  \
 })
 
 #define sqlite3_create_window_function(one, two, three, four, five, six, seven, eight, nine, ten) ({                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));                                                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));                                                   \
     sqlite3_create_window_function((one), (two), (three), (four), (five), (six), (seven), (eight), (nine), (ten));  \
 })
 
-#define sqlite3_data_count(one) ({                                             \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_data_count((one));                                                 \
+#define sqlite3_data_count(one) ({                                                       \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_data_count((one));                                                           \
 })
 
 #undef sqlite3_database_file_object
 #define sqlite3_database_file_object *not used*
 
-#define sqlite3_db_cacheflush(one) ({                                           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_db_cacheflush((one));                                               \
+#define sqlite3_db_cacheflush(one) ({                                                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_db_cacheflush((one));                                                         \
 })
 
-#define sqlite3_db_config(one, two, three, four) ({       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_db_config((one), (two), (three), (four));     \
+#define sqlite3_db_config(one, two, three, four) ({                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_config((one), (two), (three), (four));               \
 })
 
-#define sqlite3_db_filename(one, two) ({                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_db_filename((one), (two));                    \
+#define sqlite3_db_filename(one, two) ({                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_filename((one), (two));                              \
 })
 
-#define sqlite3_db_name(one, two) ({                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_db_name((one), (two));                        \
+#define sqlite3_db_name(one, two) ({                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_name((one), (two));                                  \
 })
 
-#define sqlite3_db_readonly(one, two) ({                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_db_readonly((one), (two));                    \
+#define sqlite3_db_readonly(one, two) ({                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_readonly((one), (two));                              \
 })
 
-#define sqlite3_db_release_memory(one) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_db_release_memory((one));                     \
+#define sqlite3_db_release_memory(one) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_release_memory((one));                               \
 })
 
 #undef sqlite3_db_status
 #define sqlite3_db_status *not used*
 
-#define sqlite3_db_status64(one, two, three, four, five) ({      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));          \
-    sqlite3_db_status64((one), (two), (three), (four), (five));  \
+#define sqlite3_db_status64(one, two, three, four, five) ({         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_db_status64((one), (two), (three), (four), (five));     \
 })
 
-#define sqlite3_declare_vtab(one, two) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_declare_vtab((one), (two));                   \
+#define sqlite3_declare_vtab(one, two) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_declare_vtab((one), (two));                             \
 })
 
 #define sqlite3_deserialize(one, two, three, four, five, six) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));       \
     sqlite3_deserialize((one), (two), (three), (four), (five), (six));  \
 })
 
-#define sqlite3_drop_modules(one, two) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_drop_modules((one), (two));                   \
+#define sqlite3_drop_modules(one, two) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_drop_modules((one), (two));                             \
 })
 
-#define sqlite3_enable_load_extension(one, two) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_enable_load_extension((one), (two));          \
+#define sqlite3_enable_load_extension(one, two) ({                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_enable_load_extension((one), (two));                    \
 })
 
 #undef sqlite3_errcode
 #define sqlite3_errcode *not used*
 
-#define sqlite3_errmsg(one) ({                            \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_errmsg((one));                                \
+#define sqlite3_errmsg(one) ({                                      \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_errmsg((one));                                          \
 })
 
 #undef sqlite3_errmsg16
 #define sqlite3_errmsg16 *not used*
 
-#define sqlite3_error_offset(one) ({                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_error_offset((one));                          \
+#define sqlite3_error_offset(one) ({                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_error_offset((one));                                    \
 })
 
-#define sqlite3_exec(one, two, three, four, five) ({                            \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_exec((one), (two), (three), (four), (five));                        \
+#define sqlite3_exec(one, two, three, four, five) ({                                      \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_exec((one), (two), (three), (four), (five));                                  \
 })
 
-#define sqlite3_expanded_sql(one) ({                                           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_expanded_sql((one));                                               \
+#define sqlite3_expanded_sql(one) ({                                                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_expanded_sql((one));                                                         \
 })
 
-#define sqlite3_extended_errcode(one) ({                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_extended_errcode((one));                      \
+#define sqlite3_extended_errcode(one) ({                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_extended_errcode((one));                                \
 })
 
 #undef sqlite3_extended_result_codes
 #define sqlite3_extended_result_codes *not used*
 
-#define sqlite3_file_control(one, two, three, four) ({    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_file_control((one), (two), (three), (four));  \
+#define sqlite3_file_control(one, two, three, four) ({              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_file_control((one), (two), (three), (four));            \
 })
 
 #undef sqlite3_filename_database
 #define sqlite3_filename_database *not used*
 
-#define sqlite3_finalize(one) ({                                               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_finalize((one));                                                   \
+#define sqlite3_finalize(one) ({                                                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_finalize((one));                                                             \
 })
 
 #undef sqlite3_free_filename
@@ -426,9 +430,9 @@
 #undef sqlite3_free_table
 #define sqlite3_free_table *not used*
 
-#define sqlite3_get_autocommit(one) ({                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_get_autocommit((one));                        \
+#define sqlite3_get_autocommit(one) ({                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_get_autocommit((one));                                  \
 })
 
 #undef sqlite3_get_auxdata
@@ -443,22 +447,22 @@
 #undef sqlite3_keyword_check
 #define sqlite3_keyword_check *not used*
 
-#define sqlite3_last_insert_rowid(one) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_last_insert_rowid((one));                     \
+#define sqlite3_last_insert_rowid(one) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_last_insert_rowid((one));                               \
 })
 
 #undef sqlite3_libversion_number
 #define sqlite3_libversion_number *not used*
 
-#define sqlite3_limit(one, two, three) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_limit((one), (two), (three));                 \
+#define sqlite3_limit(one, two, three) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_limit((one), (two), (three));                           \
 })
 
-#define sqlite3_load_extension(one, two, three, four) ({                        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_load_extension((one), (two), (three), (four));                      \
+#define sqlite3_load_extension(one, two, three, four) ({                                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_load_extension((one), (two), (three), (four));                                \
 })
 
 #undef sqlite3_malloc
@@ -494,9 +498,9 @@
 #undef sqlite3_os_init
 #define sqlite3_os_init *not used*
 
-#define sqlite3_overload_function(one, two, three) ({     \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_overload_function((one), (two), (three));     \
+#define sqlite3_overload_function(one, two, three) ({               \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_overload_function((one), (two), (three));               \
 })
 
 #undef sqlite3_prepare
@@ -514,44 +518,44 @@
 #undef sqlite3_prepare_v2
 #define sqlite3_prepare_v2 *not used*
 
-#define sqlite3_prepare_v3(one, two, three, four, five, six) ({                 \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_prepare_v3((one), (two), (three), (four), (five), (six));           \
+#define sqlite3_prepare_v3(one, two, three, four, five, six) ({                           \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_prepare_v3((one), (two), (three), (four), (five), (six));                     \
 })
 
-#define sqlite3_preupdate_blobwrite(one) ({               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_blobwrite((one));                   \
+#define sqlite3_preupdate_blobwrite(one) ({                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_blobwrite((one));                             \
 })
 
-#define sqlite3_preupdate_count(one) ({                   \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_count((one));                       \
+#define sqlite3_preupdate_count(one) ({                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_count((one));                                 \
 })
 
-#define sqlite3_preupdate_depth(one) ({                   \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_depth((one));                       \
+#define sqlite3_preupdate_depth(one) ({                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_depth((one));                                 \
 })
 
-#define sqlite3_preupdate_hook(one, two, three) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_hook((one), (two), (three));        \
+#define sqlite3_preupdate_hook(one, two, three) ({                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_hook((one), (two), (three));                  \
 })
 
-#define sqlite3_preupdate_new(one, two, three) ({         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_new((one), (two), (three));         \
+#define sqlite3_preupdate_new(one, two, three) ({                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_new((one), (two), (three));                   \
 })
 
-#define sqlite3_preupdate_old(one, two, three) ({         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_preupdate_old((one), (two), (three));         \
+#define sqlite3_preupdate_old(one, two, three) ({                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_preupdate_old((one), (two), (three));                   \
 })
 
-#define sqlite3_progress_handler(one, two, three, four) ({    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));       \
-    sqlite3_progress_handler((one), (two), (three), (four));  \
+#define sqlite3_progress_handler(one, two, three, four) ({          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_progress_handler((one), (two), (three), (four));        \
 })
 
 #undef sqlite3_realloc
@@ -560,9 +564,9 @@
 #undef sqlite3_realloc64
 #define sqlite3_realloc64 *not used*
 
-#define sqlite3_reset(one) ({                                                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_reset((one));                                                      \
+#define sqlite3_reset(one) ({                                                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_reset((one));                                                                \
 })
 
 #undef sqlite3_reset_auto_extension
@@ -571,32 +575,32 @@
 #undef sqlite3_result_blob
 #define sqlite3_result_blob *not used*
 
-#define sqlite3_result_blob64(one, two, three, four) ({                                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_blob64((one), (two), (three), (four));                              \
+#define sqlite3_result_blob64(one, two, three, four) ({                                          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_blob64((one), (two), (three), (four));                                        \
 })
 
-#define sqlite3_result_double(one, two) ({                                             \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_double((one), (two));                                               \
+#define sqlite3_result_double(one, two) ({                                                       \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_double((one), (two));                                                         \
 })
 
-#define sqlite3_result_error(one, two, three) ({                                       \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_error((one), (two), (three));                                       \
+#define sqlite3_result_error(one, two, three) ({                                                 \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_error((one), (two), (three));                                                 \
 })
 
 #undef sqlite3_result_error16
 #define sqlite3_result_error16 *not used*
 
-#define sqlite3_result_error_code(one, two) ({                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_error_code((one), (two));                                           \
+#define sqlite3_result_error_code(one, two) ({                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_error_code((one), (two));                                                     \
 })
 
-#define sqlite3_result_error_nomem(one) ({                                             \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_error_nomem((one));                                                 \
+#define sqlite3_result_error_nomem(one) ({                                                       \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_error_nomem((one));                                                           \
 })
 
 #undef sqlite3_result_error_toobig
@@ -605,19 +609,19 @@
 #undef sqlite3_result_int
 #define sqlite3_result_int *not used*
 
-#define sqlite3_result_int64(one, two) ({                                              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_int64((one), (two));                                                \
+#define sqlite3_result_int64(one, two) ({                                                        \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_int64((one), (two));                                                          \
 })
 
-#define sqlite3_result_null(one) ({                                                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_null((one));                                                        \
+#define sqlite3_result_null(one) ({                                                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_null((one));                                                                  \
 })
 
-#define sqlite3_result_pointer(one, two, three, four) ({                               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_pointer((one), (two), (three), (four));                             \
+#define sqlite3_result_pointer(one, two, three, four) ({                                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_pointer((one), (two), (three), (four));                                       \
 })
 
 #undef sqlite3_result_str
@@ -638,9 +642,9 @@
 #undef sqlite3_result_text16le
 #define sqlite3_result_text16le *not used*
 
-#define sqlite3_result_text64(one, two, three, four, five) ({                          \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_text64((one), (two), (three), (four), (five));                      \
+#define sqlite3_result_text64(one, two, three, four, five) ({                                    \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_text64((one), (two), (three), (four), (five));                                \
 })
 
 #undef sqlite3_result_value
@@ -649,24 +653,24 @@
 #undef sqlite3_result_zeroblob
 #define sqlite3_result_zeroblob *not used*
 
-#define sqlite3_result_zeroblob64(one, two) ({                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_result_zeroblob64((one), (two));                                           \
+#define sqlite3_result_zeroblob64(one, two) ({                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_result_zeroblob64((one), (two));                                                     \
 })
 
-#define sqlite3_rollback_hook(one, two, three) ({         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_rollback_hook((one), (two), (three));         \
+#define sqlite3_rollback_hook(one, two, three) ({                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_rollback_hook((one), (two), (three));                   \
 })
 
-#define sqlite3_serialize(one, two, three, four) ({                             \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_serialize((one), (two), (three), (four));                           \
+#define sqlite3_serialize(one, two, three, four) ({                                       \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_serialize((one), (two), (three), (four));                                     \
 })
 
-#define sqlite3_set_authorizer(one, two, three) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_set_authorizer((one), (two), (three));        \
+#define sqlite3_set_authorizer(one, two, three) ({                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_set_authorizer((one), (two), (three));                  \
 })
 
 #undef sqlite3_set_auxdata
@@ -678,14 +682,14 @@
 #undef sqlite3_set_errmsg
 #define sqlite3_set_errmsg *not used*
 
-#define sqlite3_set_last_insert_rowid(one, two) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_set_last_insert_rowid((one), (two));          \
+#define sqlite3_set_last_insert_rowid(one, two) ({                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_set_last_insert_rowid((one), (two));                    \
 })
 
-#define sqlite3_setlk_timeout(one, two, three) ({         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_setlk_timeout((one), (two), (three));         \
+#define sqlite3_setlk_timeout(one, two, three) ({                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_setlk_timeout((one), (two), (three));                   \
 })
 
 #undef sqlite3_snapshot_cmp
@@ -706,22 +710,22 @@
 #undef sqlite3_snprintf
 #define sqlite3_snprintf *not used*
 
-#define sqlite3_sql(one) ({                                                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_sql((one));                                                        \
+#define sqlite3_sql(one) ({                                                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_sql((one));                                                                  \
 })
 
 #undef sqlite3_status
 #define sqlite3_status *not used*
 
-#define sqlite3_step(one) ({                                                                         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one))))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_step((one));                                                                             \
+#define sqlite3_step(one) ({                                                                                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one))))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_step((one));                                                                                       \
 })
 
-#define sqlite3_stmt_explain(one, two) ({                                                            \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one))))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_stmt_explain((one), (two));                                                              \
+#define sqlite3_stmt_explain(one, two) ({                                                                      \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one))))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_stmt_explain((one), (two));                                                                        \
 })
 
 #undef sqlite3_stmt_scanstatus
@@ -733,9 +737,9 @@
 #undef sqlite3_stmt_scanstatus_v2
 #define sqlite3_stmt_scanstatus_v2 *not used*
 
-#define sqlite3_stmt_status(one, two, three) ({                                \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
-    sqlite3_stmt_status((one), (two), (three));                                \
+#define sqlite3_stmt_status(one, two, three) ({                                          \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_db_handle((one)))));   \
+    sqlite3_stmt_status((one), (two), (three));                                          \
 })
 
 #undef sqlite3_str_append
@@ -777,13 +781,13 @@
 #undef sqlite3_str_vappendf
 #define sqlite3_str_vappendf *not used*
 
-#define sqlite3_system_errno(one) ({                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_system_errno((one));                          \
+#define sqlite3_system_errno(one) ({                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_system_errno((one));                                    \
 })
 
 #define sqlite3_table_column_metadata(one, two, three, four, five, six, seven, eight, nine) ({              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();                    \
     sqlite3_table_column_metadata((one), (two), (three), (four), (five), (six), (seven), (eight), (nine));  \
 })
 
@@ -793,32 +797,32 @@
 #undef sqlite3_total_changes
 #define sqlite3_total_changes *not used*
 
-#define sqlite3_total_changes64(one) ({                   \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_total_changes64((one));                       \
+#define sqlite3_total_changes64(one) ({                             \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_total_changes64((one));                                 \
 })
 
-#define sqlite3_trace_v2(one, two, three, four) ({        \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_trace_v2((one), (two), (three), (four));      \
+#define sqlite3_trace_v2(one, two, three, four) ({                  \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_trace_v2((one), (two), (three), (four));                \
 })
 
-#define sqlite3_txn_state(one, two) ({                    \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_txn_state((one), (two));                      \
+#define sqlite3_txn_state(one, two) ({                              \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_txn_state((one), (two));                                \
 })
 
 #undef sqlite3_unlock_notify
 #define sqlite3_unlock_notify *not used*
 
-#define sqlite3_update_hook(one, two, three) ({           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_update_hook((one), (two), (three));           \
+#define sqlite3_update_hook(one, two, three) ({                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_update_hook((one), (two), (three));                     \
 })
 
-#define sqlite3_user_data(one) ({                                                      \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_user_data((one));                                                          \
+#define sqlite3_user_data(one) ({                                                                \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_user_data((one));                                                                    \
 })
 
 #undef sqlite3_value_bytes16
@@ -863,37 +867,37 @@
 #undef sqlite3_vsnprintf
 #define sqlite3_vsnprintf *not used*
 
-#define sqlite3_vtab_config(one, two, three) ({           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_vtab_config((one), (two), (three));           \
+#define sqlite3_vtab_config(one, two, three) ({                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_vtab_config((one), (two), (three));                     \
 })
 
-#define sqlite3_vtab_nochange(one) ({                                                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
-    sqlite3_vtab_nochange((one));                                                      \
+#define sqlite3_vtab_nochange(one) ({                                                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(sqlite3_context_db_handle((one)))));   \
+    sqlite3_vtab_nochange((one));                                                                \
 })
 
-#define sqlite3_vtab_on_conflict(one) ({                  \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_vtab_on_conflict((one));                      \
+#define sqlite3_vtab_on_conflict(one) ({                            \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_vtab_on_conflict((one));                                \
 })
 
-#define sqlite3_wal_autocheckpoint(one, two) ({           \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_wal_autocheckpoint((one), (two));             \
+#define sqlite3_wal_autocheckpoint(one, two) ({                     \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_wal_autocheckpoint((one), (two));                       \
 })
 
 #undef sqlite3_wal_checkpoint
 #define sqlite3_wal_checkpoint *not used*
 
-#define sqlite3_wal_checkpoint_v2(one, two, three, four, five) ({               \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3_wal_checkpoint_v2((one), (two), (three), (four), (five));           \
+#define sqlite3_wal_checkpoint_v2(one, two, three, four, five) ({                         \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3_wal_checkpoint_v2((one), (two), (three), (four), (five));                     \
 })
 
-#define sqlite3_wal_hook(one, two, three) ({              \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3_wal_hook((one), (two), (three));              \
+#define sqlite3_wal_hook(one, two, three) ({                        \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3_wal_hook((one), (two), (three));                        \
 })
 
 #undef sqlite3_win32_set_directory
@@ -905,39 +909,39 @@
 #undef sqlite3_win32_set_directory8
 #define sqlite3_win32_set_directory8 *not used*
 
-#define sqlite3changegroup_add(...) ({                                               \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex)));   \
-    sqlite3changegroup_add(__VA_ARGS__);                                             \
+#define sqlite3changegroup_add(...) ({                                                    \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex)));   \
+    sqlite3changegroup_add(__VA_ARGS__);                                                  \
 })
 
-#define sqlite3changegroup_add_change(...) ({                                        \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex)));   \
-    sqlite3changegroup_add_change(__VA_ARGS__);                                      \
+#define sqlite3changegroup_add_change(...) ({                                             \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex)));   \
+    sqlite3changegroup_add_change(__VA_ARGS__);                                           \
 })
 
-#define sqlite3changegroup_add_strm(...) ({                                                                \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3changegroup_add_strm(__VA_ARGS__);                                                              \
+#define sqlite3changegroup_add_strm(...) ({                                                                     \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3changegroup_add_strm(__VA_ARGS__);                                                                   \
 })
 
-#define sqlite3changegroup_change_begin(...) ({                                      \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex)));   \
-    sqlite3changegroup_change_begin(__VA_ARGS__);                                    \
+#define sqlite3changegroup_change_begin(...) ({                                           \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex)));   \
+    sqlite3changegroup_change_begin(__VA_ARGS__);                                         \
 })
 
-#define sqlite3changegroup_change_finish(...) ({                                     \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex)));   \
-    sqlite3changegroup_change_finish(__VA_ARGS__);                                   \
+#define sqlite3changegroup_change_finish(...) ({                                          \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex)));   \
+    sqlite3changegroup_change_finish(__VA_ARGS__);                                        \
 })
 
-#define sqlite3changegroup_output(...) ({                                            \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex)));   \
-    sqlite3changegroup_output(__VA_ARGS__);                                          \
+#define sqlite3changegroup_output(...) ({                                                 \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex)));   \
+    sqlite3changegroup_output(__VA_ARGS__);                                               \
 })
 
-#define sqlite3changegroup_output_strm(...) ({                                                             \
-    assert ((!self->connection || sqlite3_mutex_held(self->connection->dbmutex))); ASSERT_GIL_NOT_HELD();  \
-    sqlite3changegroup_output_strm(__VA_ARGS__);                                                           \
+#define sqlite3changegroup_output_strm(...) ({                                                                  \
+    assert ((!self->connection || apsw_sqlite3_mutex_held(self->connection->dbmutex))); ASSERT_GIL_NOT_HELD();  \
+    sqlite3changegroup_output_strm(__VA_ARGS__);                                                                \
 })
 
 #undef sqlite3changeset_apply
@@ -946,9 +950,9 @@
 #undef sqlite3changeset_apply_strm
 #define sqlite3changeset_apply_strm *not used*
 
-#define sqlite3session_create(one, two, three) ({         \
-    assert (sqlite3_mutex_held(sqlite3_db_mutex(one)));   \
-    sqlite3session_create((one), (two), (three));         \
+#define sqlite3session_create(one, two, three) ({                   \
+    assert (apsw_sqlite3_mutex_held(apsw_sqlite3_db_mutex(one)));   \
+    sqlite3session_create((one), (two), (three));                   \
 })
 
 
