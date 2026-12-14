@@ -47,6 +47,19 @@ which provides the documentation and API.
 
 #define VLA_PYO(name, size) VLA(name, size, PyObject *)
 
+#if PY_VERSION_HEX < 0x030d0000
+#undef PyModule_Add
+static int
+PyModule_Add(PyObject *m, const char *name, PyObject *value)
+{
+#include "faultinject.h"
+
+  int r = PyModule_AddObjectRef(m, name, value);
+  Py_XDECREF(value); /* PyModule_Add steals even on failure */
+  return r;
+}
+#endif
+
 #include "argparse.c"
 
 typedef struct
