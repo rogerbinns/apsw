@@ -659,12 +659,12 @@ although you can see the snippets below.
     
 
 
-.. index:: Auxiliary functions (Full text search example code)
+.. index:: Auxiliary functions (sorting) (Full text search example code)
 
 .. _example_fts5_auxfunc:
 
-Auxiliary functions
--------------------
+Auxiliary functions (sorting)
+-----------------------------
 
 `Auxiliary functions
 <https://sqlite.org/fts5.html#_auxiliary_functions_>`__ are called
@@ -677,13 +677,85 @@ match and row such as `highlights
 `snippets
 <https://www.sqlite.org/fts5.html#the_snippet_function>`__.
 
-They are called with :class:`FTS5ExtensionApi` as the first
-parameter, and then any function arguments, and return a value.
-This example shows all the information available during a query.
+:func:`~apsw.fts5aux.bm25` is a Python implementation of the default
+FTS5 sort algorithm.  :mod:`apsw.fts5aux` provides some tweaked
+improvements.
 
 .. code-block:: python
 
+   # They need to be registered first.  We will override the FTS5 C
+   # implemented bm25 with the Python one
    
+   for name, func in (
+         ("bm25", apsw.fts5aux.bm25),
+         ("position_rank", apsw.fts5aux.position_rank),
+         ("subsequence", apsw.fts5aux.subsequence),
+     ):
+         connection.register_fts5_function(name, func)
+   
+   # bm25 only considers how often and how rare the words are.
+   # position_rank boosts words appearing early in the text.
+   # subsequence boosts the words appearing together and in query order.
+   query = "chicken noodle soup"
+   
+   for rank in ("bm25", "position_rank", "subsequence"):
+       sql = f"""
+           SELECT name, {rank}(search) AS score
+           FROM search(?)
+           ORDER BY score
+           LIMIT 5"""
+       print(f"Ranking by {rank}")
+       print(apsw.ext.format_query_table(connection, sql, (query,)))
+   
+
+
+.. code-block:: output
+
+    Ranking by bm25
+    ╭────────────────────────────────────────┬─────────────────────╮
+    │                  name                  │        score        │
+    │ Curried Chicken Coconut Noodle Soup    │ -17.021494896709072 │
+    │ Chicken Noodle “Stuff”                 │ -16.08586721911317  │
+    │ Homemade Chicken Noodle Soup Casserole │ -15.878628309166121 │
+    │ Chicken Noodle Soup                    │ -15.8658455303569   │
+    │ Almost Homemade Chicken Noodle Soup    │ -15.52413166496729  │
+    ╰────────────────────────────────────────┴─────────────────────╯
+    
+    Ranking by position_rank
+    ╭─────────────────────────────────────┬─────────────────────╮
+    │                name                 │        score        │
+    │ Chicken Noodle “Stuff”              │ -19.58586721911317  │
+    │ Chicken Noodle Soup                 │ -18.718890760542855 │
+    │ Chicken Noodle Soup                 │ -18.533702673214044 │
+    │ Curried Chicken Coconut Noodle Soup │ -18.37427267448685  │
+    │ Thai Chicken Noodle Soup            │ -17.679986708020394 │
+    ╰─────────────────────────────────────┴─────────────────────╯
+    
+    Ranking by subsequence
+    ╭────────────────────────────────────────┬─────────────────────╮
+    │                  name                  │        score        │
+    │ Homemade Chicken Noodle Soup Casserole │ -21.87862830916612  │
+    │ Almost Homemade Chicken Noodle Soup    │ -20.024131664967292 │
+    │ Curried Chicken Coconut Noodle Soup    │ -19.021494896709072 │
+    │ Chicken Noodle Soup                    │ -18.8658455303569   │
+    │ Creamy Chicken Noodle Soup             │ -18.26989350599729  │
+    ╰────────────────────────────────────────┴─────────────────────╯
+    
+
+
+.. index:: Auxiliary functions (extension API) (Full text search example code)
+
+.. _example_fts5_aux_api:
+
+Auxiliary functions (extension API)
+-----------------------------------
+
+:class:`apsw.FTS5ExtensionApi` is the first parameter to an
+auxiliary function providing lots of information, with this example
+showing everything available.
+
+.. code-block:: python
+
    def row_match(
        api: apsw.FTS5ExtensionApi, *args: apsw.SQLiteValue
    ) -> apsw.SQLiteValue:

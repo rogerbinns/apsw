@@ -77,9 +77,9 @@ Checking APSW and SQLite versions
 .. code-block:: output
 
           Using APSW file /space/apsw/apsw/__init__.cpython-314-x86_64-linux-gnu.so
-             APSW version 3.54.1.0
-    SQLite header version 3054001
-       SQLite lib version 3.54.1
+             APSW version 3.55.0.0
+    SQLite header version 3055000
+       SQLite lib version 3.55.0
        Using amalgamation True
 
 
@@ -890,11 +890,11 @@ conversion, both for types you define and for other types.
 
 .. code-block:: output
 
-    inserted (Point(5.2, 7.6), (3+4j), datetime.datetime(2026, 10, 18, 16, 31, 9, 230246))
+    inserted (Point(5.2, 7.6), (3+4j), datetime.datetime(2026, 12, 13, 15, 51, 33, 917832))
     querying data
     column 0 = Point(5.2, 7.6)
     column 1 = (3+4j)
-    column 2 = datetime.datetime(2026, 10, 18, 23, 31, 9, 230246, tzinfo=datetime.timezone.utc)
+    column 2 = datetime.datetime(2026, 12, 13, 23, 51, 33, 917832, tzinfo=datetime.timezone.utc)
 
 
 .. index:: Runtime Python objects (example code)
@@ -964,7 +964,7 @@ runtime.
 .. code-block:: output
 
     Bad binding argument type supplied - argument #1: type set
-    select ? {1, 2, <__main__.TeeStringIO object at 0x76c4ee7ffeb0>, 'three', (4+5j)}
+    select ? {1, 2, <__main__.TeeStringIO object at 0x79d3c48e7e20>, (4+5j), 'three'}
     select typeof(?) null
     make_set got ((3+4j), <_io.TextIOWrapper name='<stdin>' mode='r' encoding='utf-8'>, 'hello')
     select make_set(?, ?, ?) {<_io.TextIOWrapper name='<stdin>' mode='r' encoding='utf-8'>, 'hello', (3+4j)}
@@ -1042,7 +1042,7 @@ across all the queries within the block
 .. code-block:: output
 
     len(rows)=20
-    After 0.200 seconds, we hit number=296096
+    After 0.200 seconds, we hit number=153662
     exc=IndexError('query row limit hit')
 
 
@@ -1461,7 +1461,7 @@ feedback and allows cancelling.
     progress handler called
     progress handler called
     progress handler called
-    (9950189643,)
+    (9961046285,)
 
 
 .. index:: File Control (example code)
@@ -1855,89 +1855,91 @@ useful instead.
     │     0 │ sphinx_rtd_theme/static/fonts/Lato                   │ regular.ttf   │
     ╰───────┴──────────────────────────────────────────────────────┴───────────────╯
     
-    ╭──────────┬────────────────────────────────────────────────┬──────────────────╮
-    │   date   │                   directory                    │       name       │
-    ╞══════════╪════════════════════════════════════════════════╪══════════════════╡
-    │ 2026-09- │ /usr/lib/python3.14/pydoc_data                 │ topics.py        │
-    │ -08      │                                                │                  │
-    ├──────────┼────────────────────────────────────────────────┼──────────────────┤
-    │ 2026-10- │ /space/apsw/.venv/lib/python3.14/site-         │ fastjsonschema_- │
-    │ -01      │ packages/setuptools/config/_validate_pyproject │ validations.py   │
-    ├──────────┼────────────────────────────────────────────────┼──────────────────┤
-    │ 2026-10- │ /space/apsw/.venv/lib/python3.14/site-         │ uts46data.py     │
-    │ -01      │ packages/idna                                  │                  │
-    ╰──────────┴────────────────────────────────────────────────┴──────────────────╯
+    ╭────────────┬─────────────────────────────────────────────────────┬───────────╮
+    │    date    │                      directory                      │   name    │
+    ╞════════════╪═════════════════════════════════════════════════════╪═══════════╡
+    │ 2026-10-29 │ /usr/lib/python3.14/pydoc_data                      │ topics.py │
+    ├────────────┼─────────────────────────────────────────────────────┼───────────┤
+    │ 2026-12-13 │ /space/apsw/.venv/lib/python3.14/site-packages/mypy │ checker.- │
+    │            │                                                     │ py        │
+    ├────────────┼─────────────────────────────────────────────────────┼───────────┤
+    │ 2026-12-13 │ /space/apsw/.venv/lib/python3.14/site-packages/mypy │ semanal.- │
+    │            │                                                     │ py        │
+    ╰────────────┴─────────────────────────────────────────────────────┴───────────╯
     
     ╭────────────┬────────────╮
     │ extension  │ total_size │
-    │            │    1550697 │
+    │            │    1866776 │
     │ .APACHE    │      40696 │
     │ .APACHE2   │      34074 │
     │ .BSD       │       5376 │
     │ .MIT       │       3183 │
-    │ .a         │  104146408 │
+    │ .a         │  104295332 │
     │ .allowlist │         56 │
     │ .bootstrap │       2126 │
-    │ .c         │      15139 │
+    │ .c         │     644600 │
     │ .cer       │       1214 │
     │ .cfg       │        341 │
     │ .cls       │       7497 │
     │ .conf      │       3076 │
-    │ .csh       │        937 │
-    │ .css       │     238672 │
+    │ .csh       │        978 │
+    │ .css       │     240081 │
     │ .css_t     │      15236 │
-    │ .dat       │   30339529 │
+    │ .dat       │   32874775 │
     │ .eot       │    1367872 │
     │ .exe       │     854016 │
     │ .fish      │       2208 │
     │ .gif       │         49 │
+    │ .h         │     327654 │
     │ .hhc       │       1593 │
     │ .hhp       │       2197 │
     │ .html      │      57378 │
     │ .html_t    │        403 │
     │ .in        │       2888 │
-    │ .ini       │       2037 │
+    │ .ini       │       1990 │
     │ .ist       │        392 │
     │ .jinja     │     143446 │
     │ .js        │    2006163 │
     │ .js_t      │       7243 │
-    │ .json      │      80539 │
+    │ .json      │     254092 │
     │ .local     │       1352 │
-    │ .md        │       4623 │
-    │ .mo        │    2310423 │
-    │ .o         │      16144 │
+    │ .md        │     165460 │
+    │ .mo        │    2340690 │
+    │ .o         │      16120 │
     │ .odt       │      16500 │
-    │ .pem       │     474570 │
+    │ .pem       │     459509 │
     │ .png       │     105183 │
-    │ .po        │    7955502 │
-    │ .pot       │     105216 │
+    │ .po        │    7998402 │
+    │ .pot       │     105942 │
     │ .ps1       │       9031 │
-    │ .pth       │        725 │
-    │ .py        │   34570540 │
-    │ .pyc       │   42080928 │
-    │ .pyi       │      65184 │
+    │ .pth       │        151 │
+    │ .py        │   42808824 │
+    │ .pyc       │   53213327 │
+    │ .pyi       │    2937362 │
     │ .qhcp      │        567 │
     │ .qhp       │        863 │
-    │ .rst       │      41424 │
-    │ .sh        │       3474 │
-    │ .so        │   39800432 │
+    │ .rst       │      42940 │
+    │ .sh        │       3505 │
+    │ .so        │   85241616 │
     │ .sql       │      10912 │
-    │ .stdlib    │      14488 │
+    │ .stdlib    │      14732 │
     │ .stp       │        330 │
-    │ .sty       │     315716 │
+    │ .sty       │     316994 │
     │ .supp      │         70 │
     │ .svg       │     450645 │
     │ .tex       │       2001 │
-    │ .tmpl      │        356 │
+    │ .tmpl      │       5417 │
     │ .toml      │       3390 │
     │ .ttf       │    2975764 │
-    │ .txt       │     344194 │
-    │ .typed     │        707 │
+    │ .txt       │     344483 │
+    │ .typed     │        839 │
     │ .unicode   │       2033 │
     │ .woff      │    2987200 │
     │ .woff2     │    1857936 │
     │ .xdy       │      42919 │
     │ .xml       │       1553 │
+    │ .xsd       │       2173 │
+    │ .xslt      │       8510 │
     ╰────────────┴────────────╯
     
 
@@ -2209,9 +2211,9 @@ Python.
     
     Dump output
     
-    -- SQLite dump (by APSW 3.54.1.0)
-    -- SQLite version 3.54.1
-    -- Date: Sun Oct 18 16:31:09 2026
+    -- SQLite dump (by APSW 3.55.0.0)
+    -- SQLite version 3.55.0
+    -- Date: Sun Dec 13 15:51:35 2026
     -- Tables like: csvtest%
     -- Database: /space/apsw/dbfile
     -- User: rogerb @ clamps
@@ -2260,7 +2262,7 @@ for per connection statistics.
 
 .. code-block:: output
 
-    SQLite memory usage 522424 max 2499360
+    SQLite memory usage 522568 max 2499504
     5360 bytes used to store schema for this connection
 
 
@@ -2329,16 +2331,16 @@ This shows using :meth:`Connection.trace_v2`
     code is  SQLITE_TRACE_STMT
     {'code': 1,
      'explain': 0,
-     'id': 995922760,
+     'id': 978645016,
      'readonly': True,
      'total_changes': 146,
      'trigger': False}
     code is  SQLITE_TRACE_ROW
-    {'code': 4, 'id': 995922760}
+    {'code': 4, 'id': 978645016}
     code is  SQLITE_TRACE_PROFILE
     {'code': 2,
-     'id': 995922760,
-     'nanoseconds': 14000000,
+     'id': 978645016,
+     'nanoseconds': 37000000,
      'stmt_status': {'SQLITE_STMTSTATUS_AUTOINDEX': 0,
                      'SQLITE_STMTSTATUS_FILTER_HIT': 0,
                      'SQLITE_STMTSTATUS_FILTER_MISS': 0,
@@ -2381,15 +2383,15 @@ Only statistics that have changed are shown in the summary. There are
 
 .. code-block:: output
 
-                         Process CPU consumption 0.020
-                                      Wall clock 1.325
-                          Block input operations 248
-                            Page faults with I/O 1
-                       Maximum resident set size 452
+                         Process CPU consumption 0.034
+                                      Wall clock 1.338
+                          Block input operations 360
+                       Maximum resident set size 204
                             Page faults - no I/O 23
-                    Involuntary context switches 25
-                      Voluntary context switches 6
-                           CPU time in user mode 0.019
+                    Involuntary context switches 1
+                      Voluntary context switches 9
+                         CPU time in system mode 0.001
+                           CPU time in user mode 0.033
                           SQLite full table scan 1,365
                           SQLite sort operations 2
                             SQLite vm operations 1,015,353
@@ -2482,7 +2484,7 @@ code.  This also shows behind the scenes SQL.
          Time: 0.000  Changes: 4
      > COMMIT
       !COMMIT
-         Time: 0.006
+         Time: 0.012
      > SELECT narg FROM pragma_function_list WHERE name='pow'
      V PRAGMA function_list
          Time: 0.000  Rows: 217  VmStep: 1,523  Mem: 71.0KB
@@ -2493,7 +2495,7 @@ code.  This also shows behind the scenes SQL.
             begin
                update ...
       !COMMIT
-         Time: 0.002
+         Time: 0.009
       !BEGIN
      > insert into multi values(54)
        INS 6 (54)

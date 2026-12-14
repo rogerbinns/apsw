@@ -14,17 +14,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apsw.fts5aux &mdash; APSW 3.54.1.0 documentation</title>
+  <title>apsw.fts5aux &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/_modules/apsw/fts5aux.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="../../_static/documentation_options.js?v=3e540a23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -212,6 +212,9 @@
 <span class="sd">    &lt;https://www.sqlite.org/fts5.html#the_bm25_function&gt;`__.</span>
 <span class="sd">    This is a translation of the SQLite C version into Python</span>
 <span class="sd">    for illustrative purposes.</span>
+
+<span class="sd">    :meth:`Register &lt;apsw.Connection.register_fts5_function&gt;` the function,</span>
+<span class="sd">    and then use ``ORDER BY name`` where ``name`` is the registered name.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># aux_data is used to store the overall statistical data,</span>
@@ -316,7 +319,10 @@
 <span class="sd">    will result in this function boosting ``big ... truck ... red`` in</span>
 <span class="sd">    that order.  See :attr:`apsw.fts5.QueryInfo.phrases`.</span>
 
-<span class="sd">    It accepts parameters giving the weights for each column (default 1).</span>
+<span class="sd">    It accepts parameters giving the weights for each column (default</span>
+<span class="sd">    1).  Use as an improvement to :func:`bm25`.  :meth:`Register</span>
+<span class="sd">    &lt;apsw.Connection.register_fts5_function&gt;` the function, and then</span>
+<span class="sd">    use ``ORDER BY name`` where ``name`` is the registered name.</span>
 <span class="sd">    """</span>
     <span class="c1"># start with the bm25 base score</span>
     <span class="n">score</span> <span class="o">=</span> <span class="n">bm25</span><span class="p">(</span><span class="n">api</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
@@ -404,7 +410,10 @@
 <span class="sd">    of each phrase is taken into consideration.  See</span>
 <span class="sd">    :attr:`apsw.fts5.QueryInfo.phrases`.</span>
 
-<span class="sd">    It accepts parameters giving the weights for each column (default 1).</span>
+<span class="sd">    It accepts parameters giving the weights for each column (default</span>
+<span class="sd">    1).  Use as an improvement to :func:`bm25`. :meth:`Register</span>
+<span class="sd">    &lt;apsw.Connection.register_fts5_function&gt;` the function, and then</span>
+<span class="sd">    use ``ORDER BY name`` where ``name`` is the registered name.</span>
 <span class="sd">    """</span>
     <span class="c1"># start with the bm25 base score</span>
     <span class="n">score</span> <span class="o">=</span> <span class="n">bm25</span><span class="p">(</span><span class="n">api</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">)</span>
@@ -430,7 +439,7 @@
 
   <div role="contentinfo">
     <p>&#169; <a href="../../copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

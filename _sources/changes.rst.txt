@@ -10,6 +10,34 @@ history <https://devguide.python.org/versions/>`__.
 APSW changes by version
 -----------------------
 
+3.55.0
+======
+
+Added :func:`apsw.ext.quote_name` and :func:`apsw.ext.quote_name_basic`
+for quoting identifiers, and updated all code to use them. (:issue:`647`)
+
+Async: fixed handling cancellation of :meth:`Connection.as_async`
+(:issue:`646`)
+
+Async: **backwards incompatible changes** due to SQLite mutex handling
+for :class:`AsyncConnection`.  :meth:`Connection.limit` becomes
+:code:`awaitable`, as are methods on :class:`ChangesetBuilder` but
+only after :meth:`ChangesetBuilder.schema` is called with an
+:class:`AsyncConnection`. (:issue:`644`)
+
+Updated locations where the SQLite database mutex needed to be
+acquired, and the GIL needed to be released, based on audit.
+(:issue:`645` has some)
+
+Tests that are skipped because SQLite optional extensions and
+configuration are not available now show they are skipped and why.
+Previously the skipping was silent.  PyPI builds have almost no
+skipped tests, while ones based on platform SQLite libraries will
+reflect the library configuration.
+
+Ongoing bugs fixed that are unlikely but possible to encounter,
+detected by AI tools.
+
 3.54.1.0
 ========
 

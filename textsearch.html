@@ -15,17 +15,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Full text search &mdash; APSW 3.54.1.0 documentation</title>
+  <title>Full text search &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/textsearch.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="_static/documentation_options.js?v=3e540a23"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -2479,6 +2479,8 @@ a hit in that column counts for.</p>
 <p>The builtin function is <a class="reference external" href="https://www.sqlite.org/fts5.html#the_bm25_function">described here</a>.
 This is a translation of the SQLite C version into Python
 for illustrative purposes.</p>
+<p><a class="reference internal" href="connection.html#apsw.Connection.register_fts5_function" title="apsw.Connection.register_fts5_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Register</span></code></a> the function,
+and then use <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">name</span></code> where <code class="docutils literal notranslate"><span class="pre">name</span></code> is the registered name.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2508,7 +2510,9 @@ beginning.</p>
 operators are not visible to this function, and only the location
 of each phrase is taken into consideration.  See
 <a class="reference internal" href="#apsw.fts5.QueryInfo.phrases" title="apsw.fts5.QueryInfo.phrases"><code class="xref py py-attr docutils literal notranslate"><span class="pre">apsw.fts5.QueryInfo.phrases</span></code></a>.</p>
-<p>It accepts parameters giving the weights for each column (default 1).</p>
+<p>It accepts parameters giving the weights for each column (default
+1).  Use as an improvement to <a class="reference internal" href="#apsw.fts5aux.bm25" title="apsw.fts5aux.bm25"><code class="xref py py-func docutils literal notranslate"><span class="pre">bm25()</span></code></a>. <a class="reference internal" href="connection.html#apsw.Connection.register_fts5_function" title="apsw.Connection.register_fts5_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Register</span></code></a> the function, and then
+use <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">name</span></code> where <code class="docutils literal notranslate"><span class="pre">name</span></code> is the registered name.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2526,7 +2530,9 @@ operators are not visible to this function, and it looks for
 ordering of each phrase.  For example <code class="docutils literal notranslate"><span class="pre">big</span> <span class="pre">OR</span> <span class="pre">truck</span> <span class="pre">NOT</span> <span class="pre">red</span></code>
 will result in this function boosting <code class="docutils literal notranslate"><span class="pre">big</span> <span class="pre">...</span> <span class="pre">truck</span> <span class="pre">...</span> <span class="pre">red</span></code> in
 that order.  See <a class="reference internal" href="#apsw.fts5.QueryInfo.phrases" title="apsw.fts5.QueryInfo.phrases"><code class="xref py py-attr docutils literal notranslate"><span class="pre">apsw.fts5.QueryInfo.phrases</span></code></a>.</p>
-<p>It accepts parameters giving the weights for each column (default 1).</p>
+<p>It accepts parameters giving the weights for each column (default
+1).  Use as an improvement to <a class="reference internal" href="#apsw.fts5aux.bm25" title="apsw.fts5aux.bm25"><code class="xref py py-func docutils literal notranslate"><span class="pre">bm25()</span></code></a>.  <a class="reference internal" href="connection.html#apsw.Connection.register_fts5_function" title="apsw.Connection.register_fts5_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Register</span></code></a> the function, and then
+use <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">name</span></code> where <code class="docutils literal notranslate"><span class="pre">name</span></code> is the registered name.</p>
 </dd></dl>
 
 </section>
@@ -2769,7 +2775,7 @@ See <a class="reference internal" href="#apsw.FTS5Tokenizer.__call__" title="aps
 
   <div role="contentinfo">
     <p>&#169; <a href="copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

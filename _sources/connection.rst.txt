@@ -1017,7 +1017,7 @@ See :meth:`Cursor.executemany` for more details, and the :ref:`example <example_
 
 .. method:: Connection.limit(id: int, newval: int = -1) -> int
 
-  |badge-async-value|
+  |badge-async-dual|
 
   If called with one parameter then the current limit for that *id* is
   returned.  If called with two then the limit is set to *newval*.

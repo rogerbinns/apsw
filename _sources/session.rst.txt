@@ -605,6 +605,8 @@ ChangesetBuilder class
 
 .. method:: ChangesetBuilder.add(changeset: ChangesetInput) -> None
 
+  |badge-async-changesetbuilder|
+
   :param changeset: The changeset as the bytes, or a stream
 
   Adds the changeset to the builder
@@ -617,6 +619,8 @@ ChangesetBuilder class
 
 .. method:: ChangesetBuilder.add_change(change: TableChange) -> None
 
+  |badge-async-changesetbuilder|
+
   :param change: An individual change to add.
 
   You can obtain :class:`TableChange` from :meth:`Changeset.iter` or from the conflict callback
@@ -627,6 +631,8 @@ ChangesetBuilder class
 .. index:: sqlite3changegroup_change_finish
 
 .. method:: ChangesetBuilder.add_delete(table: str, indirect: bool, row: SQLiteValues) -> None
+
+  |badge-async-changesetbuilder|
 
   Adds an ``delete`` change row.  You must have called :meth:`schema` first so
   the table can be verified.
@@ -642,6 +648,8 @@ ChangesetBuilder class
 
 .. method:: ChangesetBuilder.add_insert(table: str, indirect: bool, row: SQLiteValues) -> None
 
+  |badge-async-changesetbuilder|
+
   Adds an ``insert`` change row.  You must have called :meth:`schema` first so
   the table can be verified.
 
@@ -655,6 +663,8 @@ ChangesetBuilder class
 .. index:: sqlite3changegroup_change_finish
 
 .. method:: ChangesetBuilder.add_update(table: str, indirect: bool, old: SQLiteValues, new: SQLiteValues) -> None
+
+  |badge-async-changesetbuilder|
 
   Adds an ``update`` change giving old and new rows. You must have called :meth:`schema` first so
   the table can be verified.
@@ -690,6 +700,8 @@ ChangesetBuilder class
 
 .. method:: ChangesetBuilder.output() -> bytes
 
+  |badge-async-changesetbuilder|
+
   Produces a changeset of what was built so far
 
   Calls: `sqlite3changegroup_output <https://sqlite.org/session/sqlite3changegroup_output.html>`__
@@ -697,6 +709,8 @@ ChangesetBuilder class
 .. index:: sqlite3changegroup_output_strm
 
 .. method:: ChangesetBuilder.output_stream(output: SessionStreamOutput) -> None
+
+  |badge-async-changesetbuilder|
 
   Produces a streaming changeset of what was built so far
 
@@ -713,6 +727,9 @@ ChangesetBuilder class
 
   You will get :exc:`MisuseError` if changes have already been added, or this method has
   already been called.
+
+  After providing an :class:`AsyncConnection`, most methods will become
+  :code:`awaitable` because the database is consulted on each call.
 
   Calls: `sqlite3changegroup_schema <https://sqlite.org/session/sqlite3changegroup_schema.html>`__
 

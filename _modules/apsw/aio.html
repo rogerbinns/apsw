@@ -14,17 +14,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apsw.aio &mdash; APSW 3.54.1.0 documentation</title>
+  <title>apsw.aio &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/_modules/apsw/aio.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="../../_static/documentation_options.js?v=3e540a23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -442,7 +442,10 @@
                 <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
                     <span class="c1"># BaseException is deliberately used because CancelledError</span>
                     <span class="c1"># is a subclass of it</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">loop</span><span class="o">.</span><span class="n">call_soon_threadsafe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">set_future_exception</span><span class="p">,</span> <span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span></div>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">loop</span><span class="o">.</span><span class="n">call_soon_threadsafe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">set_future_exception</span><span class="p">,</span> <span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="p">,</span> <span class="n">exc</span><span class="p">)</span>
+
+            <span class="c1"># release refs</span>
+            <span class="n">tracker</span> <span class="o">=</span> <span class="n">_tls</span><span class="o">.</span><span class="n">current_call</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="AsyncIO.set_future_result">
@@ -611,7 +614,10 @@
                     <span class="n">tracker</span><span class="o">.</span><span class="n">is_exception</span> <span class="o">=</span> <span class="kc">True</span>
 
                 <span class="k">finally</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">token</span><span class="o">.</span><span class="n">run_sync_soon</span><span class="p">(</span><span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="o">.</span><span class="n">set</span><span class="p">)</span></div>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">token</span><span class="o">.</span><span class="n">run_sync_soon</span><span class="p">(</span><span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="o">.</span><span class="n">set</span><span class="p">)</span>
+
+            <span class="c1"># release refs</span>
+            <span class="n">tracker</span> <span class="o">=</span> <span class="n">_tls</span><span class="o">.</span><span class="n">current_call</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="Trio.async_run_coro">
@@ -730,7 +736,10 @@
                     <span class="n">tracker</span><span class="o">.</span><span class="n">is_exception</span> <span class="o">=</span> <span class="kc">True</span>
 
                 <span class="k">finally</span><span class="p">:</span>
-                    <span class="n">anyio</span><span class="o">.</span><span class="n">from_thread</span><span class="o">.</span><span class="n">run_sync</span><span class="p">(</span><span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="o">.</span><span class="n">set</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">token</span><span class="p">)</span></div>
+                    <span class="n">anyio</span><span class="o">.</span><span class="n">from_thread</span><span class="o">.</span><span class="n">run_sync</span><span class="p">(</span><span class="n">tracker</span><span class="o">.</span><span class="n">completion</span><span class="o">.</span><span class="n">set</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">token</span><span class="p">)</span>
+
+            <span class="c1"># release refs</span>
+            <span class="n">tracker</span> <span class="o">=</span> <span class="n">_tls</span><span class="o">.</span><span class="n">current_call</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 <div class="viewcode-block" id="AnyIO.async_run_coro">
@@ -885,7 +894,7 @@
 
   <div role="contentinfo">
     <p>&#169; <a href="../../copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

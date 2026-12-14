@@ -15,17 +15,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Various interesting and useful bits of functionality &mdash; APSW 3.54.1.0 documentation</title>
+  <title>Various interesting and useful bits of functionality &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/ext.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="_static/documentation_options.js?v=3e540a23"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -119,6 +119,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.print_augmented_traceback"><code class="docutils literal notranslate"><span class="pre">print_augmented_traceback()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.index_info_to_dict"><code class="docutils literal notranslate"><span class="pre">index_info_to_dict()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.dbinfo"><code class="docutils literal notranslate"><span class="pre">dbinfo()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#apsw.ext.quote_name"><code class="docutils literal notranslate"><span class="pre">quote_name()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#apsw.ext.quote_name_basic"><code class="docutils literal notranslate"><span class="pre">quote_name_basic()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.find_columns"><code class="docutils literal notranslate"><span class="pre">find_columns()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.changeset_to_sql"><code class="docutils literal notranslate"><span class="pre">changeset_to_sql()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#apsw.ext.compose_uri"><code class="docutils literal notranslate"><span class="pre">compose_uri()</span></code></a></li>
@@ -697,6 +699,21 @@ zip etc formats, not necessarily the actual on disk file.</p>
 <p>The journal or wal information my be None, especially if no transaction is in progress
 or entirely buffered in memory.</p>
 <p>Memory databases return <cite>None</cite> for both, as does an unknown <code class="docutils literal notranslate"><span class="pre">schema</span></code> value.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apsw.ext.quote_name">
+<span class="sig-prename descclassname"><span class="pre">apsw.ext.</span></span><span class="sig-name descname"><span class="pre">quote_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="_modules/apsw/ext.html#quote_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apsw.ext.quote_name" title="Link to this definition"></a></dt>
+<dd><p>Always quotes name to ensure it is parsed as a name / identifier</p>
+<p>The name is surrounded in double quotes, and any double quotes inside
+are doubled up.  See <a class="reference internal" href="#apsw.ext.quote_name_basic" title="apsw.ext.quote_name_basic"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote_name_basic()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="apsw.ext.quote_name_basic">
+<span class="sig-prename descclassname"><span class="pre">apsw.ext.</span></span><span class="sig-name descname"><span class="pre">quote_name_basic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="_modules/apsw/ext.html#quote_name_basic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#apsw.ext.quote_name_basic" title="Link to this definition"></a></dt>
+<dd><p>Quotes name if needed</p>
+<p>Like <a class="reference internal" href="#apsw.ext.quote_name" title="apsw.ext.quote_name"><code class="xref py py-func docutils literal notranslate"><span class="pre">quote_name()</span></code></a> but only adds double quotes if needed</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1940,7 +1957,7 @@ directly expressed in the query itself</p>
 
   <div role="contentinfo">
     <p>&#169; <a href="copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

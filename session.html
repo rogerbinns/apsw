@@ -15,17 +15,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Session extension &mdash; APSW 3.54.1.0 documentation</title>
+  <title>Session extension &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/session.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="_static/documentation_options.js?v=3e540a23"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -744,7 +744,8 @@ to build a changeset or patchset.   The contents can come from:</p>
 <dl class="py method" id="index-28">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.add">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">changeset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.ChangesetInput" title="apsw.ChangesetInput"><span class="pre">ChangesetInput</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.add" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>changeset</strong> – The changeset as the bytes, or a stream</p>
 </dd>
@@ -762,7 +763,8 @@ to build a changeset or patchset.   The contents can come from:</p>
 <dl class="py method" id="index-29">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.add_change">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">add_change</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">change</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#apsw.TableChange" title="apsw.TableChange"><span class="pre">TableChange</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.add_change" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>change</strong> – An individual change to add.</p>
 </dd>
@@ -776,7 +778,8 @@ of <a class="reference internal" href="#apsw.Changeset.apply" title="apsw.Change
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.add_delete">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">add_delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">indirect</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.SQLiteValues" title="apsw.SQLiteValues"><span class="pre">SQLiteValues</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.add_delete" title="Link to this definition"></a></dt>
 <dd><blockquote>
-<div><p>Adds an <code class="docutils literal notranslate"><span class="pre">delete</span></code> change row.  You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
+<div><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<p>Adds an <code class="docutils literal notranslate"><span class="pre">delete</span></code> change row.  You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
 the table can be verified.</p>
 </div></blockquote>
 <div class="admonition seealso">
@@ -792,7 +795,8 @@ the table can be verified.</p>
 <dl class="py method" id="index-31">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.add_insert">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">add_insert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">indirect</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.SQLiteValues" title="apsw.SQLiteValues"><span class="pre">SQLiteValues</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.add_insert" title="Link to this definition"></a></dt>
-<dd><p>Adds an <code class="docutils literal notranslate"><span class="pre">insert</span></code> change row.  You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<p>Adds an <code class="docutils literal notranslate"><span class="pre">insert</span></code> change row.  You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
 the table can be verified.</p>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
@@ -807,7 +811,8 @@ the table can be verified.</p>
 <dl class="py method" id="index-32">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.add_update">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">add_update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">indirect</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">old</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.SQLiteValues" title="apsw.SQLiteValues"><span class="pre">SQLiteValues</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">new</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.SQLiteValues" title="apsw.SQLiteValues"><span class="pre">SQLiteValues</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.add_update" title="Link to this definition"></a></dt>
-<dd><p>Adds an <code class="docutils literal notranslate"><span class="pre">update</span></code> change giving old and new rows. You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<p>Adds an <code class="docutils literal notranslate"><span class="pre">update</span></code> change giving old and new rows. You must have called <a class="reference internal" href="#apsw.ChangesetBuilder.schema" title="apsw.ChangesetBuilder.schema"><code class="xref py py-meth docutils literal notranslate"><span class="pre">schema()</span></code></a> first so
 the table can be verified.</p>
 <p>See <a class="reference external" href="https://sqlite.org/session/sqlite3changegroup_change_finish.html">sqlite3changegroup_change_finish</a>
 for details on which columns of old and new you must provide values for.  Where no value should be
@@ -839,14 +844,16 @@ provided, use <a class="reference internal" href="apsw.html#apsw.no_change" titl
 <dl class="py method" id="index-35">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.output">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">output</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><span class="pre">bytes</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.output" title="Link to this definition"></a></dt>
-<dd><p>Produces a changeset of what was built so far</p>
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<p>Produces a changeset of what was built so far</p>
 <p>Calls: <a class="reference external" href="https://sqlite.org/session/sqlite3changegroup_output.html">sqlite3changegroup_output</a></p>
 </dd></dl>
 
 <dl class="py method" id="index-36">
 <dt class="sig sig-object py" id="apsw.ChangesetBuilder.output_stream">
 <span class="sig-prename descclassname"><span class="pre">ChangesetBuilder.</span></span><span class="sig-name descname"><span class="pre">output_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="apsw.html#apsw.SessionStreamOutput" title="apsw.SessionStreamOutput"><span class="pre">SessionStreamOutput</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#apsw.ChangesetBuilder.output_stream" title="Link to this definition"></a></dt>
-<dd><p>Produces a streaming changeset of what was built so far</p>
+<dd><p><a class="reference internal" href="async.html#badge-async-changesetbuilder"><span class="std std-ref">ChangesetBuilder</span></a></p>
+<p>Produces a streaming changeset of what was built so far</p>
 <p>Calls: <a class="reference external" href="https://sqlite.org/session/sqlite3changegroup_add_strm.html">sqlite3changegroup_output_strm</a></p>
 </dd></dl>
 
@@ -864,6 +871,8 @@ provided, use <a class="reference internal" href="apsw.html#apsw.no_change" titl
 </dl>
 <p>You will get <a class="reference internal" href="exceptions.html#apsw.MisuseError" title="apsw.MisuseError"><code class="xref py py-exc docutils literal notranslate"><span class="pre">MisuseError</span></code></a> if changes have already been added, or this method has
 already been called.</p>
+<p>After providing an <a class="reference internal" href="apsw.html#apsw.AsyncConnection" title="apsw.AsyncConnection"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncConnection</span></code></a>, most methods will become
+<code class="code docutils literal notranslate"><span class="pre">awaitable</span></code> because the database is consulted on each call.</p>
 <p>Calls: <a class="reference external" href="https://sqlite.org/session/sqlite3changegroup_schema.html">sqlite3changegroup_schema</a></p>
 </dd></dl>
 
@@ -923,7 +932,7 @@ input and output.</p>
 
   <div role="contentinfo">
     <p>&#169; <a href="copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

@@ -277,6 +277,22 @@ Async object
     completed.  :code:`close` will close it in the foreground
     which could take some time.
 
+.. _badge_async_changesetbuilder:
+
+  |badge-async-changesetbuilder|
+
+ChangesetBuilder
+!!!!!!!!!!!!!!!!
+
+The session extension :class:`~apsw.ChangesetBuilder` constructs a
+changeset in memory.  If you call :meth:`apsw.ChangesetBuilder.schema`
+then a live :class:`~apsw.Connection` is consulted on each change to
+ensure the changes match the database schema (table and column names).
+
+The methods return a direct value, unless
+meth:`~apsw.ChangesetBuilder.schema` has been called, in which case
+they are async.
+
 Callbacks
 =========
 

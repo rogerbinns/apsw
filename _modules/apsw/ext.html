@@ -14,17 +14,17 @@
     </script>
     
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>apsw.ext &mdash; APSW 3.54.1.0 documentation</title>
+  <title>apsw.ext &mdash; APSW 3.55.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=bb2faaec" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=ad5bd102" />
+      <link rel="stylesheet" type="text/css" href="../../_static/apsw.css?v=6b4e2ad9" />
 
   
     <link rel="shortcut icon" href="../../_static/favicon.ico"/>
     <link rel="canonical" href="https://rogerbinns.github.io/apsw/_modules/apsw/ext.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=b2f17f3c"></script>
+      <script src="../../_static/documentation_options.js?v=3e540a23"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -470,7 +470,7 @@
 <span class="sd">        Converters and tracers are off by default for the call, and must be</span>
 <span class="sd">        provided if you want to use them,</span>
 <span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">qname</span> <span class="o">=</span> <span class="n">quote_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="n">cursor</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
         <span class="n">cursor</span><span class="o">.</span><span class="n">convert_binding</span> <span class="o">=</span> <span class="n">convert_binding</span>
         <span class="n">cursor</span><span class="o">.</span><span class="n">convert_jsonb</span> <span class="o">=</span> <span class="n">convert_jsonb</span>
@@ -487,12 +487,12 @@
 <span class="sd">        while an async connection requires awaiting the result.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_async</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s1">'SELECT "</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">"(</span><span class="si">{</span><span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"?"</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">))</span><span class="si">}</span><span class="s1">)'</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span><span class="o">.</span><span class="n">get</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">qname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'?'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">))</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span><span class="o">.</span><span class="n">get</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">__call_async</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span></div>
 
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">__call_async</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">apsw</span><span class="o">.</span><span class="n">SQLiteValue</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Awaitable</span><span class="p">[</span><span class="n">apsw</span><span class="o">.</span><span class="n">SQLiteValue</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="k">await</span> <span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s1">'SELECT "</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">"(</span><span class="si">{</span><span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"?"</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">))</span><span class="si">}</span><span class="s1">)'</span><span class="p">,</span> <span class="n">args</span><span class="p">))</span><span class="o">.</span><span class="n">get</span></div>
+        <span class="k">return</span> <span class="k">await</span> <span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SELECT </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">qname</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="s1">','</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'?'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">args</span><span class="p">))</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">args</span><span class="p">))</span><span class="o">.</span><span class="n">get</span></div>
 
 
 
@@ -854,16 +854,33 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">quote_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'"'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Quotes name to ensure it is parsed as a name</span>
+<div class="viewcode-block" id="quote_name">
+<a class="viewcode-back" href="../../ext.html#apsw.ext.quote_name">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">quote_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Always quotes name to ensure it is parsed as a name / identifier</span>
 
-<span class="sd">    :meta private:</span>
+<span class="sd">    The name is surrounded in double quotes, and any double quotes inside</span>
+<span class="sd">    are doubled up.  See :func:`quote_name_basic`.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">quote</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^\w]"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">ASCII</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">quote</span> <span class="o">+</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">quote</span><span class="p">,</span> <span class="n">quote</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">quote</span>
-    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">in</span> <span class="n">apsw</span><span class="o">.</span><span class="n">keywords</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">quote</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="n">quote</span>
-    <span class="k">return</span> <span class="n">name</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected str not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s1">'"'</span> <span class="o">+</span> <span class="n">name</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span></div>
+
+
+
+<div class="viewcode-block" id="quote_name_basic">
+<a class="viewcode-back" href="../../ext.html#apsw.ext.quote_name_basic">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">quote_name_basic</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Quotes name if needed</span>
+
+<span class="sd">    Like :func:`quote_name` but only adds double quotes if needed</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected str not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[a-z_]\w*"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">ASCII</span> <span class="o">|</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span> <span class="ow">or</span> <span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">in</span> <span class="n">apsw</span><span class="o">.</span><span class="n">keywords</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">quote_name</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">name</span></div>
+
 
 
 <div class="viewcode-block" id="find_columns">
@@ -955,7 +972,7 @@
     <span class="k">for</span> <span class="n">change</span> <span class="ow">in</span> <span class="n">apsw</span><span class="o">.</span><span class="n">Changeset</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="n">changeset</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tables</span><span class="p">:</span>
             <span class="n">tables</span><span class="p">[</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-                <span class="n">quote_name</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">get_columns</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">column_count</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">pk_columns</span><span class="p">)</span>
+                <span class="n">quote_name_basic</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">get_columns</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">column_count</span><span class="p">,</span> <span class="n">change</span><span class="o">.</span><span class="n">pk_columns</span><span class="p">)</span>
             <span class="p">)</span>
         <span class="n">columns</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">]</span>
         <span class="n">sql</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -963,7 +980,7 @@
             <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"/* indirect */ "</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">opcode</span> <span class="o">==</span> <span class="n">apsw</span><span class="o">.</span><span class="n">SQLITE_INSERT</span><span class="p">:</span>
-            <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"INSERT INTO </span><span class="si">{</span><span class="n">quote_name</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">("</span><span class="p">)</span>
+            <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"INSERT INTO </span><span class="si">{</span><span class="n">quote_name_basic</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">("</span><span class="p">)</span>
             <span class="n">cols</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">new</span><span class="p">)):</span>
@@ -995,7 +1012,7 @@
                 <span class="n">constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">columns</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">apsw</span><span class="o">.</span><span class="n">format_sql_value</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">old</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">opcode</span> <span class="o">==</span> <span class="n">apsw</span><span class="o">.</span><span class="n">SQLITE_UPDATE</span><span class="p">:</span>
-            <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"UPDATE </span><span class="si">{</span><span class="n">quote_name</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2"> SET "</span><span class="p">)</span>
+            <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"UPDATE </span><span class="si">{</span><span class="n">quote_name_basic</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2"> SET "</span><span class="p">)</span>
             <span class="n">comma</span> <span class="o">=</span> <span class="s2">""</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">new</span><span class="p">)):</span>
                 <span class="k">if</span> <span class="n">change</span><span class="o">.</span><span class="n">new</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">apsw</span><span class="o">.</span><span class="n">no_change</span><span class="p">:</span>
@@ -1011,7 +1028,7 @@
 
         <span class="k">assert</span> <span class="n">change</span><span class="o">.</span><span class="n">opcode</span> <span class="o">==</span> <span class="n">apsw</span><span class="o">.</span><span class="n">SQLITE_DELETE</span>
 
-        <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DELETE FROM </span><span class="si">{</span><span class="n">quote_name</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2"> WHERE "</span><span class="p">)</span>
+        <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DELETE FROM </span><span class="si">{</span><span class="n">quote_name_basic</span><span class="p">(</span><span class="n">change</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2"> WHERE "</span><span class="p">)</span>
         <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">" AND "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">constraints</span><span class="p">))</span>
         <span class="n">sql</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span>
         <span class="k">yield</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">sql</span><span class="p">)</span>
@@ -1593,7 +1610,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_analyze_pages_for_name</span><span class="p">(</span><span class="n">con</span><span class="p">:</span> <span class="n">apsw</span><span class="o">.</span><span class="n">Connection</span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">usage</span><span class="p">:</span> <span class="n">PageUsage</span><span class="p">):</span>
-    <span class="n">qschema</span> <span class="o">=</span> <span class="s1">'"'</span> <span class="o">+</span> <span class="n">schema</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span>
+    <span class="n">qschema</span> <span class="o">=</span> <span class="n">quote_name</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">pages_used</span><span class="p">,</span> <span class="n">ncell</span><span class="p">,</span> <span class="n">payload</span><span class="p">,</span> <span class="n">mx_payload</span> <span class="ow">in</span> <span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
 <span class="w">        </span><span class="sd">"""SELECT pageno, ncell, payload, mx_payload</span>
@@ -1673,7 +1690,7 @@
 <span class="sd">    even more granular information.</span>
 <span class="sd">    """</span>
 
-    <span class="n">qschema</span> <span class="o">=</span> <span class="s1">'"'</span> <span class="o">+</span> <span class="n">schema</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span>
+    <span class="n">qschema</span> <span class="o">=</span> <span class="n">apsw</span><span class="o">.</span><span class="n">ext</span><span class="o">.</span><span class="n">quote_name</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">scope</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">total_usage</span> <span class="o">=</span> <span class="n">DatabasePageUsage</span><span class="p">(</span>
@@ -2425,7 +2442,7 @@
         <span class="k">def</span><span class="w"> </span><span class="nf">colour_wrap</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">type</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">header</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">text</span>
 
-    <span class="n">colwidths</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">c</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span> <span class="k">if</span> <span class="n">c</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">]</span>
+    <span class="n">colwidths</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">max</span><span class="p">(</span><span class="n">apsw</span><span class="o">.</span><span class="n">unicode</span><span class="o">.</span><span class="n">text_width</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">apsw</span><span class="o">.</span><span class="n">unicode</span><span class="o">.</span><span class="n">split_lines</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="k">if</span> <span class="n">c</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">]</span>
     <span class="n">coltypes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">type</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">colnames</span><span class="p">]</span>
 
     <span class="c1"># type, measure and stringize each cell</span>
@@ -2868,11 +2885,11 @@
             <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">columns</span><span class="p">):</span>
                 <span class="k">if</span> <span class="n">column_defs</span><span class="p">:</span>
                     <span class="n">column_defs</span> <span class="o">+=</span> <span class="s2">", "</span>
-                <span class="n">column_defs</span> <span class="o">+=</span> <span class="s1">'"'</span> <span class="o">+</span> <span class="n">c</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'"'</span>
+                <span class="n">column_defs</span> <span class="o">+=</span> <span class="n">quote_name</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
                 <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">primary_key</span> <span class="o">==</span> <span class="n">i</span><span class="p">:</span>
                     <span class="n">column_defs</span> <span class="o">+=</span> <span class="s2">" PRIMARY KEY"</span>
             <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameters</span><span class="p">:</span>
-                <span class="n">column_defs</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">",</span><span class="se">\"</span><span class="s2">"</span> <span class="o">+</span> <span class="n">p</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'"'</span><span class="p">,</span> <span class="s1">'""'</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\"</span><span class="s2"> HIDDEN"</span>
+                <span class="n">column_defs</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">",</span><span class="si">{</span><span class="n">quote_name</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="si">}</span><span class="s2"> HIDDEN"</span>
 
             <span class="bp">self</span><span class="o">.</span><span class="n">schema</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"CREATE TABLE ignored(</span><span class="si">{</span><span class="n">column_defs</span><span class="si">}</span><span class="s2">)"</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">primary_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -3575,7 +3592,7 @@
 
   <div role="contentinfo">
     <p>&#169; <a href="../../copyright.html">Copyright</a> 2004-2026, Roger Binns &lt;rogerb@rogerbinns.com&gt;.
-      <span class="lastupdated">Last updated on Oct 18, 2026.
+      <span class="lastupdated">Last updated on Dec 14, 2026.
       </span></p>
   </div>
 

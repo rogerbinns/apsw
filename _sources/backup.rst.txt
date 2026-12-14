@@ -57,7 +57,7 @@ Backup class
   as defined in :pep:`0343`.  The :meth:`~Backup.__exit__` method ensures that backup
   is :meth:`finished <Backup.finish>`.
 
-.. method:: Backup.__exit__(etype: type[BaseException] | None, evalue: type[BaseException] | None, etraceback: types.TracebackType | None) -> bool
+.. method:: Backup.__exit__(etype: type[BaseException] | None, evalue: BaseException | None, etraceback: types.TracebackType | None) -> bool
 
   |badge-async-sync|
 
