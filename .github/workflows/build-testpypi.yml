@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
 
       - name: Build ${{ matrix.os }} ${{ matrix.pyver }}
-        uses: pypa/cibuildwheel@v4.3
+        uses: pypa/cibuildwheel@v4.4
         env:
           CIBW_BUILD: ${{ matrix.pyver }}-*
           CIBW_BEFORE_BUILD: python -c "import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')"
@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: Build pyodide wheel ${{ matrix.pyver }}
-        uses: pypa/cibuildwheel@v4.3
+        uses: pypa/cibuildwheel@v4.4
         env:
           CIBW_BUILD: ${{ matrix.pyver }}-*
           CIBW_BEFORE_BUILD: python -c "import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')"
