@@ -348,17 +348,13 @@ grapheme_next_break(PyObject *text, Py_ssize_t offset)
       continue;
 
     /* GB9c */
-    if (it.curchar & GC_InCB_Consonant && it.lookahead & (GC_InCB_Extend | GC_InCB_Linker))
+    if (it.curchar & GC_InCB_Linker)
     {
       it_begin();
-      int seen_linker = it.lookahead & GC_InCB_Linker;
-      it_advance();
-      while (it.lookahead & (GC_InCB_Extend | GC_InCB_Linker))
-      {
-        seen_linker = seen_linker || it.lookahead & GC_InCB_Linker;
+      while (it.lookahead & GC_InCB_Extend)
         it_advance();
-      }
-      if (seen_linker && it.lookahead & GC_InCB_Consonant)
+
+      if (it.lookahead & GC_InCB_Consonant)
       {
         it_commit();
         continue;
@@ -925,7 +921,7 @@ line_next_break(PyObject *Py_UNUSED(self), PyObject *const *fast_args, Py_ssize_
     /* LB12a */
     if (it.lookahead & LB_GL)
     {
-      if (it.curchar & (LB_SP | LB_BA | LB_HY | LB_HH))
+      if (it.curchar & (LB_SP | LB_HY | LB_HH))
         break;
       it_advance();
       continue;

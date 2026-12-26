@@ -120,7 +120,7 @@ from collections.abc import Iterable, Iterator
 from typing import Any
 
 ### BEGIN UNICODE UPDATE SECTION ###
-unicode_version = "17.0"
+unicode_version = "18.0"
 """The `Unicode version <https://www.unicode.org/versions/enumeratedversions.html>`__
 that the rules and data tables implement"""
 
@@ -718,6 +718,7 @@ def version_added(codepoint: int | str) -> str | None:
 
 version_dates = {
     # Extracted from https://www.unicode.org/history/publicationdates.html
+    "18.0": (2026, 9, 16),
     "17.0": (2025, 9, 9),
     "16.0": (2024, 9, 10),
     "15.1": (2023, 9, 12),
