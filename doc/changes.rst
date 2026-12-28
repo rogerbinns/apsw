@@ -10,6 +10,12 @@ history <https://devguide.python.org/versions/>`__.
 APSW changes by version
 -----------------------
 
+next
+====
+
+Updated to Unicode 18 and adjusted :func:`terminal widths
+<apsw.unicode.text_width>`.  (:issue:`630` :issue:`588`)
+
 3.55.0
 ======
 

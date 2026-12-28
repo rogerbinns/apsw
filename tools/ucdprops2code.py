@@ -897,11 +897,14 @@ def category_width(codepoint: int, cat: str | tuple[str]):
         add_cat("WIDTH_INVALID")
         return cat
 
+    if codepoint_to_category[codepoint] == "Mc":
+        # Mark spacing combining
+        return cat
+
     # Always zero no matter what the wide codepoints say
     if codepoint_to_category[codepoint] in {
         "Mn",  # Mark NonSpacing
         "Me",  # Mark enclosing
-        "Mc",  # Mark spacing combining
         "Cf",  # Other format
     }:
         add_cat("WIDTH_ZERO")

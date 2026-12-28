@@ -421,6 +421,11 @@ def text_width(text: str, offset: int = 0) -> int:
     has many kinds of codepoints, and combinations.  Consequently this
     is right the vast majority of the time, but not always.
 
+    The property :code:`text_width(str1) + text_width(str2) ==
+    text_width(str1 + str2)` is generally held, but that isn't really
+    true for Unicode text, but most closely resembles terminal
+    behaviour.
+
     Note that web browsers do variable widths even in monospaced
     sections like ``<pre>`` so they won't always agree with the terminal
     either.
