@@ -630,7 +630,7 @@ def do_build(what: set[str], verbose: bool, fail_fast: bool = False):
     SQLITE_LIB_NAME = "sqlite3_tool"
 
     # required for sqlite3_rsync - enabling everything adds 320kb to wheel
-    lib_enables = "DBPAGE_VTAB".split()
+    lib_enables = "DBPAGE_VTAB SNAPSHOT".split()
 
     macros = [(f"SQLITE_ENABLE_{enable}", 1) for enable in lib_enables]
 
