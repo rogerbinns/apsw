@@ -1421,16 +1421,6 @@ Enter ".help" for instructions
             self.write(self.stdout, "BEGIN TRANSACTION;\n")
             blank()
 
-            def sqldef(s):
-                # return formatted sql watching out for embedded
-                # comments at the end forcing trailing ; onto next
-                # line https://sqlite.org/src/info/c04a8b8a4f
-                if "--" in s.split("\n")[-1]:
-                    nl = "\n"
-                else:
-                    nl = ""
-                return s + nl + ";\n"
-
             # do the table dumping loops
             oldtable = self._output_table
             try:
@@ -1510,7 +1500,6 @@ Enter ".help" for instructions
                     for t in tables:
                         v = self.db.execute("select seq from main.sqlite_sequence where name=?1", (t,)).fetchall()
                         if len(v):
-                            assert len(v) == 1
                             if first:
                                 comment(
                                     "For primary key autoincrements the next id to use is stored in sqlite_sequence"
@@ -1523,7 +1512,7 @@ Enter ".help" for instructions
                             self.write(
                                 self.stdout,
                                 "INSERT INTO main.sqlite_sequence VALUES (%s, %s);\n"
-                                % (apsw.format_sql_value(t), v[0][0]),
+                                % (apsw.format_sql_value(t), apsw.format_sql_value(v[0][0])),
                             )
                     if not first:
                         blank()
@@ -2764,25 +2753,19 @@ Enter ".help" for instructions
         schemas are listed. TABLE is a like pattern so you can use % for
         wildcards.
         """
-        self.push_output()
-        self.output = self.output_list
-        self.header = False
-        try:
-            if len(cmd) == 0:
-                cmd = ["%"]
-            for n in cmd:
-                self.process_sql(
-                    "SELECT sql||';' FROM "
-                    "(SELECT sql sql, type type, tbl_name tbl_name, name name "
-                    "FROM sqlite_schema UNION ALL "
-                    "SELECT sql, type, tbl_name, name FROM sqlite_temp_schema) "
-                    "WHERE tbl_name LIKE ?1 AND type!='meta' AND sql NOTNULL AND name NOT LIKE 'sqlite_%' "
-                    "ORDER BY substr(type,2,1), name",
-                    (n,),
-                    internal=True,
-                )
-        finally:
-            self.pop_output()
+        if len(cmd) == 0:
+            cmd = ["%"]
+        for n in cmd:
+            for (sql,) in self.db.execute(
+                "SELECT sql FROM "
+                "(SELECT sql sql, type type, tbl_name tbl_name, name name "
+                "FROM sqlite_schema UNION ALL "
+                "SELECT sql, type, tbl_name, name FROM sqlite_temp_schema) "
+                "WHERE tbl_name LIKE ?1 AND type!='meta' AND sql NOTNULL AND name NOT LIKE 'sqlite_%' "
+                "ORDER BY substr(type,2,1), name",
+                (n,),
+            ):
+                self.write(self.stdout, sqldef(sql))
 
     def command_separator(self, cmd):
         """separator STRING: Change separator for output mode and .import
@@ -3666,6 +3649,31 @@ Enter ".help" for instructions
         del v
     except Exception:
         pass
+
+
+def sqldef(s):
+    ":meta private:"
+    # return exactly one complete create statement from untrusted SQL
+    # which can do all sorts of tricks with comments and newlines to
+    # fool parsers of this as input
+
+    # this only happens with a hand edited database trying to be
+    # malicious so ignore it
+    if not re.match(r"create\s", s, re.IGNORECASE):
+        return ""
+
+    # close a trailing comment https://sqlite.org/src/info/c04a8b8a4f
+    for end in ("", "*/", "\n"):
+        if apsw.complete(s + end + ";"):
+            s += end + ";"
+            break
+    else:
+        return ""
+    # only the first statement
+    pos = s.index(";")
+    while not apsw.complete(s[: pos + 1]):
+        pos = s.index(";", pos + 1)
+    return s[: pos + 1] + "\n"
 
 
 def trydelete(filename: str):
