@@ -2736,7 +2736,7 @@ Enter ".help" for instructions
             fname = cmd[1]
         else:
             raise self.Error("Restore takes one or two parameters")
-        input = apsw.Connection(fname)
+        input = apsw.Connection(fname, flags=apsw.SQLITE_OPEN_READWRITE)
         b = self.db.backup(dbname, input, "main")
         try:
             while not b.done:
