@@ -884,7 +884,7 @@ APSWCursor_dobindings(APSWCursor *self)
         return -1;
       }
 
-      assert(*key == ':' || *key == '$' || *key == '@');
+      assert(*key == ':' || *key == '$' || *key == '@' || *key == '#');
       key++; /* first char is a colon / dollar / at which we skip */
 
       if (PyDict_Check(self->bindings) && allow_missing_dict_bindings)
